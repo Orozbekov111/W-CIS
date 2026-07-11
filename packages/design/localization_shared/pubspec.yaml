@@ -1,0 +1,19 @@
+# ARB общих строк экосистемы (ky — template). Генерация — melos run l10n.
+name: localization_shared
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2 # точную версию пинит flutter_localizations SDK (3.44.6 → 0.20.2)
+
+dev_dependencies:
+  medhealth_lints:
+
+flutter:
+  generate: true # обязательный флаг для flutter gen-l10n (вывод — в output-dir из l10n.yaml)

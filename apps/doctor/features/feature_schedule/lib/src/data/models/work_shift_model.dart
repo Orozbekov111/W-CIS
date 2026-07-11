@@ -1,0 +1,1 @@
+// DTO смены (tolerant reader)

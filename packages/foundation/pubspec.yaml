@@ -1,0 +1,13 @@
+# Фундамент: общий словарь всех пакетов. Чистый Dart — ни Flutter, ни Dio, ни Drift.
+name: foundation
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  equatable: ^2.1.0
+
+dev_dependencies:
+  medhealth_lints:
+  test: ^1.26.0 # нижняя граница; фактическую версию резолвер подбирает под пин test_api SDK

@@ -1,0 +1,6 @@
+# фича CRM-учёта (уникальна для doctor): приёмы, длительность, заметки
+name: feature_worklog
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace

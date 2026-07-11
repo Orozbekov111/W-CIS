@@ -1,0 +1,16 @@
+# Сетевой слой: фабрика Dio, интерсепторы, маппинг ошибок. Чистый Dart (dio не тянет Flutter).
+name: networking
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  crypto: ^3.0.7
+  dio: ^5.10.0
+  foundation:
+
+dev_dependencies:
+  medhealth_lints:
+  mocktail: ^1.0.5
+  test: ^1.26.0 # нижняя граница; фактическую версию резолвер подбирает под пин test_api SDK

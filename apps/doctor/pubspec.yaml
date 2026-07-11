@@ -1,0 +1,6 @@
+# приложение медиков (CRM): расписание, пациенты, приёмы, учёт времени
+name: doctor
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace

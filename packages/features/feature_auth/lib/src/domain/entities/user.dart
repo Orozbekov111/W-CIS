@@ -1,0 +1,1 @@
+// User: plain Dart + Equatable

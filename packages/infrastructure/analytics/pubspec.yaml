@@ -1,0 +1,10 @@
+# Телеметрия за абстракцией: интерфейсы Analytics/CrashReporter (чистый Dart).
+# Вендорная реализация (Firebase) подключается отдельным циклом — версии сверить с pub.dev при подключении.
+name: analytics
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dev_dependencies:
+  medhealth_lints:

@@ -1,0 +1,1 @@
+// VO PinCode: инвариант PIN

@@ -1,0 +1,8 @@
+# gen-l10n общих строк: ky — template-локаль (эталон полноты, CI сверяет ru/en).
+# Ключ synthetic-package не указывается: генерация в source — единственный режим (ADR-010).
+arb-dir: lib/src/l10n
+template-arb-file: app_ky.arb
+output-dir: lib/src/l10n/generated
+output-localization-file: shared_localizations.dart
+output-class: SharedLocalizations
+nullable-getter: false

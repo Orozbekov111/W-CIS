@@ -1,0 +1,15 @@
+# Supply-chain страж (узел 09 · CI/CD атласа): автообновление зависимостей отдельными PR.
+# Активируется вместе с зависимостями на этапе 2; поддержку pub-экосистемы сверить при включении.
+version: 2
+updates:
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["ci"]

@@ -1,0 +1,6 @@
+# движок синхронизации push→pull→merge
+name: sync
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace

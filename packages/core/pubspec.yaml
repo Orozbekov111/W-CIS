@@ -1,0 +1,33 @@
+# Общие механизмы приложений: di, router (auto_route), l10n, theme, error, deeplinks, notifications, logging, app-shell.
+name: core
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  auto_route: ^11.1.0
+  bloc: ^9.2.0
+  database:
+  design_system:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.0
+  flutter_localizations:
+    sdk: flutter
+  flutter_secure_storage: ^10.3.0
+  foundation:
+  get_it: ^9.2.0
+  hydrated_bloc: ^11.0.0
+  injectable: ^3.0.0
+  localization_shared:
+  networking:
+  path_provider: ^2.1.6
+dev_dependencies:
+  bloc_test: ^10.0.0
+  build_runner: ^2.15.0
+  flutter_test:
+    sdk: flutter
+  injectable_generator: ^3.0.0 # 3.1 (lean_builder→analyzer 13) конфликтует с пином test_api из flutter_test 3.44
+  medhealth_lints:
+  mocktail: ^1.0.5

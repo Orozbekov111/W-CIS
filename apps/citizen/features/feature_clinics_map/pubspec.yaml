@@ -1,0 +1,6 @@
+# фича карты клиник (уникальна для citizen): справочник поликлиник, офлайн-тайлы
+name: feature_clinics_map
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace

@@ -1,0 +1,34 @@
+# Корень Dart pub workspaces + конфигурация Melos 8 (ADR-009, ADR-010).
+name: medhealth_kg
+publish_to: none
+environment:
+  sdk: ^3.12.0
+
+workspace:
+  - packages/lints
+  - packages/foundation
+  - packages/infrastructure/networking
+  - packages/infrastructure/database
+  - packages/infrastructure/sync
+  - packages/infrastructure/analytics
+  - packages/design/design_system
+  - packages/design/localization_shared
+  - packages/core
+  - packages/features/feature_appointments
+  - packages/features/feature_auth
+  - packages/features/feature_medical_records
+  - apps/citizen
+  - apps/citizen/features/feature_clinics_map
+  - apps/doctor
+  - apps/doctor/features/feature_schedule
+  - apps/doctor/features/feature_worklog
+  - apps/ministry
+  - apps/ministry/features/feature_doctors_registry
+  - apps/ministry/features/feature_facilities
+  - apps/ministry/features/feature_analytics
+  - apps/ministry/features/feature_audit
+
+# Melos временно ОТКЛЮЧЁН (статус в ADR-009): melos 8 требует себя в dev_dependencies,
+# а в общем workspace-резолве это неразрешимо при Flutter 3.44.6 (drift_dev↔cli_util↔analyzer 13
+# ↔ пин test_api). Конвейер этапа 2-3 — прямые команды (см. ci.yaml и docs/STAGE_2_STATUS.md);
+# возврат melos — отдельным циклом, когда генераторы и test съедутся на analyzer 13.

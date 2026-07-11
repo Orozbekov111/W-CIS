@@ -1,0 +1,16 @@
+{
+  "@@locale": "en",
+  "commonRetry": "Retry",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonClose": "Close",
+  "commonOffline": "No connection — showing saved data",
+  "failureNetwork": "No internet connection. Check your network",
+  "failureAuth": "Session expired. Please sign in again",
+  "failurePermission": "You don't have permission for this action",
+  "failureValidation": "Check the entered data and try again",
+  "failureServer": "Server error. Please try again later",
+  "failureStorage": "Failed to save data on the device",
+  "failureConflict": "Data is out of sync. Choose the current version",
+  "failureUnknown": "An unknown error occurred. Please try again"
+}

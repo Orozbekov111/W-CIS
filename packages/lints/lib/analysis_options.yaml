@@ -1,0 +1,32 @@
+# Единые правила анализа всего монорепо (эталон §5).
+# База — very_good_analysis; отступления от неё — только осознанные, с комментарием.
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # Граница пакетов физическая: чужой lib/src недоступен (ADR-006).
+    implementation_imports: error
+    # Ошибки Dart-анализа не «прячутся» в warning.
+    invalid_annotation_target: ignore # freezed: @JsonKey на конструкторах DTO
+  exclude:
+    - '**/*.g.dart'
+    - '**/*.freezed.dart'
+    - '**/*.gr.dart'
+    - '**/*.config.dart'
+    - '**/*.module.dart'
+    - '**/*.drift.dart'
+    - '**/l10n/generated/**'
+
+linter:
+  rules:
+    # Владелец: комментарии — только у классов и нетривиальных методов, а не у каждого публичного члена.
+    public_member_api_docs: false
+    # Архитектурный словарь проекта — однометодные контракты (UseCase, Clock, эталон §6.4).
+    one_member_abstracts: false
+    # Ширину кода держит dart format (80); правило било бы только по русскоязычным
+    # doc-комментариям и строковым литералам, дробя их в нечитаемое.
+    lines_longer_than_80_chars: false

@@ -1,0 +1,22 @@
+# CODEOWNERS — обязательные ревьюеры по зонам (зоны = карта CLAUDE.md, конституция раздел 10).
+# TODO(владелец): заменить @OWNER на реальные GitHub-аккаунты, когда появится команда.
+# Порядок важен: последнее совпадение побеждает.
+
+*                                   @OWNER
+
+# Источники истины — только владелец архитектуры
+/CLAUDE.md                          @OWNER
+/architecture_atlas.html            @OWNER
+/ARCHITECTURE_CLEAN_BLOC.md         @OWNER
+/docs/adr/                          @OWNER
+/docs/THREAT_MODEL.md               @OWNER
+/docs/BACKEND_CONTRACT.md           @OWNER
+/tool/                              @OWNER
+
+# Зоны пакетов (закрепить за владельцами зон по мере роста команды)
+/packages/foundation/               @OWNER
+/packages/infrastructure/           @OWNER
+/packages/design/                   @OWNER
+/packages/core/                     @OWNER
+/packages/features/                 @OWNER
+/apps/                              @OWNER

@@ -1,0 +1,63 @@
+import 'dart:math';
+
+import 'package:dio/dio.dart';
+
+/// Ретраи ТОЛЬКО идемпотентных GET (эталон §7.2): надёжность мутаций — задача
+/// outbox, ретрай POST здесь = риск двойной записи к врачу. Экспоненциальный
+/// backoff с джиттером: после сбоя сервера вся страна не бьёт по нему синхронно.
+final class RetryInterceptor extends Interceptor {
+  RetryInterceptor({
+    required this._dio,
+    this.maxAttempts = 3,
+    this.baseDelay = const Duration(milliseconds: 300),
+    Random? random,
+    Future<void> Function(Duration delay)? sleep,
+  }) : _random = random ?? Random(),
+       _sleep = sleep ?? Future<void>.delayed;
+
+  static const _attemptKey = 'retry_attempt';
+
+  final Dio Function() _dio;
+  final int maxAttempts;
+  final Duration baseDelay;
+  final Random _random;
+  final Future<void> Function(Duration delay) _sleep;
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final options = err.requestOptions;
+    final attempt = options.extra[_attemptKey] as int? ?? 0;
+
+    final retriable =
+        options.method == 'GET' &&
+        attempt < maxAttempts - 1 &&
+        _isTransient(err);
+    if (!retriable) return handler.next(err);
+
+    await _sleep(_backoff(attempt));
+    try {
+      options.extra[_attemptKey] = attempt + 1;
+      handler.resolve(await _dio().fetch<Object?>(options));
+    } on DioException catch (retryError) {
+      handler.next(retryError);
+    }
+  }
+
+  /// Временные сбои: таймауты, обрыв соединения, 5xx. Ошибки клиента (4xx) — нет.
+  bool _isTransient(DioException err) => switch (err.type) {
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.sendTimeout ||
+    DioExceptionType.receiveTimeout ||
+    DioExceptionType.connectionError => true,
+    DioExceptionType.badResponse => (err.response?.statusCode ?? 0) >= 500,
+    _ => false,
+  };
+
+  /// base·2^attempt + случайный джиттер [0; base).
+  Duration _backoff(int attempt) =>
+      baseDelay * (1 << attempt) +
+      Duration(milliseconds: _random.nextInt(baseDelay.inMilliseconds));
+}

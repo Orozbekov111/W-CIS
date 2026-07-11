@@ -1,0 +1,37 @@
+# --- Dart / Flutter ---
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+
+# --- Кодогенерация (генерится локально и в CI: melos run gen / l10n) ---
+*.g.dart
+*.freezed.dart
+*.gr.dart
+*.config.dart
+*.module.dart
+*.drift.dart
+**/l10n/generated/
+
+# --- FVM: SDK не версионируется, .fvmrc — версионируется ---
+.fvm/
+
+# --- Окружения и секреты (только --dart-define-from-file, см. CLAUDE.md §4 п.7) ---
+env/*.json
+*.jks
+*.keystore
+key.properties
+*.p12
+*.pem
+*.mobileprovision
+
+# --- IDE и ОС ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# --- Отчёты ---
+coverage/
+*.log

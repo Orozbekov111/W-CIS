@@ -1,0 +1,17 @@
+# Локальная зашифрованная БД: схема Drift + SQLite3MultipleCiphers (ADR-008), DAO.
+name: database
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  drift: ^2.34.0
+  foundation:
+  sqlite3: ^3.3.0
+
+dev_dependencies:
+  build_runner: ^2.15.0
+  drift_dev: ^2.34.0
+  medhealth_lints:
+  test: ^1.26.0 # нижняя граница; фактическую версию резолвер подбирает под пин test_api SDK

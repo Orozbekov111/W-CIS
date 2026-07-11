@@ -1,0 +1,6 @@
+# приложение граждан: амбулаторная карта, запись к врачу, карта клиник
+name: citizen
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace

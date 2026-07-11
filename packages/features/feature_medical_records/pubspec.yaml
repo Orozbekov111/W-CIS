@@ -1,0 +1,6 @@
+# фича мед-карты: амбулаторная карта, вложения, аудит доступа
+name: feature_medical_records
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace

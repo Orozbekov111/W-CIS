@@ -1,0 +1,6 @@
+# эталонная фича: запись к врачу
+name: feature_appointments
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace

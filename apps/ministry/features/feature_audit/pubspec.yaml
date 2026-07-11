@@ -1,0 +1,6 @@
+# фича витрины аудит-следа (уникальна для ministry): кто открывал мед-карту
+name: feature_audit
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace

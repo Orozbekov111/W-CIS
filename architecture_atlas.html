@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>medhealth_kg · атлас архитектуры</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1014; --panel:#15161c; --side:#121319; --line:rgba(255,255,255,.07);
+  --line2:rgba(255,255,255,.12);
+  --tx:#d8d9e0; --mut:#8b8d99; --dim:#63656f;
+  --acc:#a78bfa; --acc-dim:rgba(167,139,250,.14);
+  --l-domain:#2dd4bf; --l-data:#f0b860; --l-pres:#c4a5fa; --l-core:#7dd3fc;
+  --l-infra:#f0a3bd; --l-app:#9ece6a; --l-doc:#9aa0a6; --l-root:#7a7d8c;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-color:#33343e var(--bg)}
+body{background:var(--bg);color:var(--tx);font-family:var(--body);font-size:15.5px;line-height:1.7;height:100vh;overflow:hidden}
+::selection{background:rgba(167,139,250,.3)}
+a{color:var(--acc)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ── shell ─────────────────────────────── */
+.top{height:52px;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-family:var(--mono);font-size:13px;color:var(--mut);white-space:nowrap}
+.brand b{color:var(--tx);font-weight:500}
+.brand .tld{color:var(--acc)}
+.search{flex:1;max-width:420px;position:relative}
+.search input{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:8px;
+  padding:7px 12px 7px 34px;color:var(--tx);font:13px var(--mono);outline:none;transition:border-color .15s}
+.search input:focus{border-color:var(--acc)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--dim)}
+.legend{display:flex;gap:12px;margin-left:auto;font-size:11px;color:var(--mut);font-family:var(--mono)}
+.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.burger{display:none;padding:6px}
+.burger svg{width:20px;height:20px;stroke:var(--tx)}
+
+.wrap{display:flex;height:calc(100vh - 52px)}
+
+/* ── tree ──────────────────────────────── */
+.side{width:340px;flex:none;background:var(--side);border-right:1px solid var(--line);
+  overflow-y:auto;padding:14px 8px 60px;font-family:var(--mono);font-size:13px}
+.side::-webkit-scrollbar{width:8px}
+.side::-webkit-scrollbar-thumb{background:#2a2b33;border-radius:4px}
+.node{user-select:none}
+.row{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:6px;cursor:pointer;
+  color:var(--mut);white-space:nowrap;position:relative}
+.row:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+.row.on{background:var(--acc-dim);color:var(--tx)}
+.row.on .nm{color:var(--acc)}
+.row:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.chev{width:14px;height:14px;flex:none;transition:transform .15s;stroke:var(--dim)}
+.open>.row .chev{transform:rotate(90deg)}
+.chev.blank{visibility:hidden}
+.nm{overflow:hidden;text-overflow:ellipsis}
+.row .dot{margin-left:auto}
+.kids{display:none;margin-left:13px;border-left:1px solid var(--line);padding-left:6px}
+.open>.kids{display:block}
+.hit>.row .nm{color:var(--tx)}
+.miss{display:none!important}
+
+/* ── doc panel ─────────────────────────── */
+.main{flex:1;overflow-y:auto;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){.main{scroll-behavior:auto}.chev{transition:none}.doc{animation:none!important}}
+.doc{max-width:780px;margin:0 auto;padding:38px 44px 120px;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.crumb{font:12px var(--mono);color:var(--dim);margin-bottom:18px;display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.crumb a{color:var(--dim);text-decoration:none;padding:1px 3px;border-radius:4px}
+.crumb a:hover{color:var(--acc);background:var(--acc-dim)}
+.crumb .sep{color:#3c3d46;margin:0 3px}
+.crumb .cur{color:var(--mut)}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-family:var(--disp);font-size:27px;font-weight:700;letter-spacing:-.01em}
+h1.mono{font-family:var(--mono);font-weight:500;font-size:24px}
+.chip{font:11px var(--mono);padding:3px 9px;border-radius:20px;border:1px solid;letter-spacing:.03em}
+.tag-up{font:10px var(--mono);color:var(--l-app);border:1px solid rgba(158,206,106,.35);
+  padding:2px 7px;border-radius:20px;letter-spacing:.05em}
+.sub{color:var(--mut);font-size:14.5px;margin-bottom:26px}
+h3.s{font-family:var(--disp);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h3.s::after{content:'';height:1px;background:var(--line);flex:1}
+p{margin-bottom:12px}
+p:last-child{margin-bottom:0}
+code,.k{font:.86em var(--mono);background:rgba(255,255,255,.06);padding:2px 6px;border-radius:5px;color:#cfd0da}
+.why{border-left:2px solid var(--acc);background:linear-gradient(90deg,var(--acc-dim),transparent 70%);
+  padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.why b{color:var(--acc);font-family:var(--disp);font-size:12px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px}
+ul.rules,ul.ban{list-style:none;margin:10px 0}
+ul.rules li,ul.ban li{padding:7px 0 7px 26px;position:relative;border-bottom:1px dashed var(--line)}
+ul.rules li:last-child,ul.ban li:last-child{border:0}
+ul.rules li::before{content:'→';position:absolute;left:2px;color:var(--l-domain);font-family:var(--mono)}
+ul.ban li::before{content:'✕';position:absolute;left:3px;color:#e06c75;font-family:var(--mono);font-size:12px;top:9px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+  overflow-x:auto;font:12.5px/1.65 var(--mono);color:#c3c4ce;margin:14px 0}
+pre b{color:var(--acc);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+th{font-family:var(--disp);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  text-align:left;padding:8px 12px;border-bottom:1px solid var(--line2)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.links{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.links .lbl{font:11px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:6px}
+.wl{font:12.5px var(--mono);color:var(--acc);text-decoration:none;background:var(--acc-dim);
+  padding:4px 10px;border-radius:6px;border:1px solid transparent;cursor:pointer}
+.wl:hover{border-color:var(--acc)}
+.wl::before{content:'[[ ';color:#6d5bb5}
+.wl::after{content:' ]]';color:#6d5bb5}
+.nav2{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
+.nav2 button{font:12px var(--mono);color:var(--mut);border:1px solid var(--line2);border-radius:8px;
+  padding:8px 14px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav2 button:hover{color:var(--acc);border-color:var(--acc)}
+.nav2 button:disabled{opacity:.25;pointer-events:none}
+.empty{color:var(--dim);text-align:center;padding-top:20vh;font-family:var(--mono);font-size:13px}
+
+@media(max-width:860px){
+  .side{position:fixed;left:0;top:52px;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .2s;width:min(340px,86vw)}
+  .side.show{transform:none;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  .burger{display:block}
+  .legend{display:none}
+  .doc{padding:26px 20px 100px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="burger" id="burger" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <div class="brand"><b>medhealth_kg</b><span class="tld"> / </span>атлас архитектуры <span style="color:#3c3d46">· v2 · clean + bloc · melos</span></div>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+    <input id="q" type="text" placeholder="поиск по атласу…" autocomplete="off"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--l-domain)"></i>domain</span>
+    <span><i class="dot" style="background:var(--l-data)"></i>data</span>
+    <span><i class="dot" style="background:var(--l-pres)"></i>presentation</span>
+    <span><i class="dot" style="background:var(--l-core)"></i>core/app</span>
+    <span><i class="dot" style="background:var(--l-app)"></i>приложение</span>
+    <span><i class="dot" style="background:var(--l-infra)"></i>packages</span>
+    <span><i class="dot" style="background:var(--l-doc)"></i>docs</span>
+  </div>
+</header>
+<div class="wrap">
+  <aside class="side" id="tree"></aside>
+  <main class="main"><div id="doc"><div class="empty">выбери узел в дереве слева</div></div></main>
+</div>
+
+<script>
+/* ═══════════════════ ДАННЫЕ АТЛАСА ═══════════════════ */
+const DATA=[
+
+{i:'docs',n:'_атлас',t:'d',b:'doc',s:'Сквозные документы: философия, офлайн, безопасность, контракт с бэкендом, тесты, роадмап.',c:[
+
+{i:'manifest',n:'00 · манифест',t:'x',b:'doc',s:'Единственное настоящее правило и три инварианта, на которых держится всё.',
+d:`<p>Архитектура: <b>Clean Architecture + BLoC</b> в монорепо <b>Melos + pub workspaces</b>. Четыре приложения — citizen, doctor, ministry и четвёртое (домен и имя зафиксирует владелец; архитектура масштабируется на него 1:1) — собираются из общих пакетов; каждая фича — самодостаточный модуль со своими DI, роутами и локализацией.</p>
+<h3 class="s">Dependency Rule</h3>
+<p>Зависимости в исходном коде направлены <b>только внутрь</b>. Внутри — domain (entities, use cases, контракты). Снаружи — data и presentation. Внутренний слой не знает ни одного имени из внешнего. Это единственное правило, нарушение которого убивает архитектуру; всё остальное — следствия.</p>
+<pre>поток вызовов:  view → bloc → usecase → contract ⇠ repository_impl → datasource
+поток данных :  JSON/row → <b>Model</b> → mapper → <b>Entity</b> → <b>State</b> → view
+поток ошибок :  datasource бросает AppException → impl ловит → <b>Left(Failure)</b> → state.failure</pre>
+<h3 class="s">Три инварианта</h3>
+<ul class="rules">
+<li><b>Domain — чистый Dart.</b> Ни одного импорта Flutter/Dio/Drift. Пакет фичи проходит <code>dart test</code> без Flutter-окружения — это и проверка, и самые дешёвые тесты проекта.</li>
+<li><b>Граница слоёв — это типы.</b> Data говорит DTO и исключениями, domain — entities и Failure, presentation — состояниями. DTO в блоке или entity с fromJson — мгновенный reject на ревью.</li>
+<li><b>Фича самодостаточна.</b> di/, routes/, l10n/, тесты — внутри фичи. core приложения предоставляет механизмы и ничего не знает о конкретных фичах: удалил фичу — core компилируется.</li>
+</ul>
+<h3 class="s">Ярусы монорепо</h3>
+<pre>apps ─▶ features ─▶ <b>core</b> ─▶ инфраструктура ─▶ foundation ─▶ lints
+(сборка) (фичи)   (общие      (networking, db,   (Failure,   (правила)
+                  механизмы)   sync, design)      Either, VO)</pre>
+<p>Стрелка = «кто кого может импортировать». <b>core</b> — общие Flutter-механизмы приложений (роутинг/тема/локализация/DI): фичи берут его типы, приложения собирают из него UI; сам он не знает ни фич, ни apps. Фича никогда не импортирует фичу; packages никогда не импортируют apps. Проверяется линтером, а не честным словом.</p>`,
+l:[['offline','офлайн-модель'],['security','безопасность'],['f-appointments','эталонная фича']]},
+
+{i:'offline',n:'01 · офлайн-модель',t:'x',b:'doc',up:1,s:'Outbox, tombstones, rev-курсор, клиентские UUID, dead-letter — формальная модель синхронизации.',
+d:`<p>Офлайн — не фича, а фундамент data-слоя: амбулаторная карта обязана открываться в селе без связи. Владелец всей офлайн-логики — <a class="wl" data-go="f-app-repo-impl">repository_impl</a>; bloc и use cases не знают слова «connectivity».</p>
+<h3 class="s">Модель данных синхронизации</h3>
+<table><tr><th>элемент</th><th>что это и зачем</th></tr>
+<tr><td>id · UUID</td><td>Генерируется <b>на устройстве в момент создания</b> сущности (и на сервере — для серверных). Никаких временных id и ремаппинга после синка: созданный офлайн визит сразу имеет постоянный идентификатор.</td></tr>
+<tr><td>rev / updatedAt</td><td>Порядковый номер версии, присваивается <b>сервером</b>. Отделяет содержимое от порядка: клиент спрашивает «дай изменения после rev X».</td></tr>
+<tr><td>syncStatus</td><td><code>synced · pending · conflict · dead</code> — часть предметной области: UI честно показывает статус записи (иконка «ожидает отправки»).</td></tr>
+<tr><td>isDeleted (tombstone)</td><td>Удаление ничего не стирает — ставит флаг + новый rev. Иначе клиент, синхронизировавшийся позже, никогда не узнает об удалении. Правило конфликтов: <b>«delete всегда побеждает»</b>. Физическая очистка tombstone'ов — по TTL на сервере.</td></tr>
+<tr><td>outbox (очередь)</td><td>Таблица исходящих операций: <code>opId(UUID) · entityType · entityId · operation(C/U/D) · payload · createdAt · attempts · lastError</code>. Каждая офлайн-запись = строка здесь; opId делает повтор идемпотентным.</td></tr>
+<tr><td>watermark</td><td>Курсор «до какого rev я синхронизирован» — <b>по каждой таблице</b>, не глобально. Дельта-pull тянет только новое.</td></tr></table>
+<h3 class="s">Чтение · две стратегии (офиц. гайд Flutter)</h3>
+<ul class="rules">
+<li><b>Stream (основная):</b> repository отдаёт <code>watch()</code>-стрим из Drift → UI мгновенно показывает локальное; параллельный remote-фетч пишет в БД → стрим сам доставляет обновление. БД — единственный источник правды для UI.</li>
+<li><b>Fallback (справочники):</b> сначала API, при ошибке — локальная копия (список клиник, словари).</li>
+<li>UI сообщает о кэше баннером из <a class="wl" data-go="p-design">design_system</a> — официальная рекомендация.</li></ul>
+<h3 class="s">Запись · решение по каждой операции</h3>
+<ul class="rules">
+<li><b>Offline-first (запись к врачу, заметки):</b> локальная запись со статусом pending + строка в outbox → мгновенный Right. Защита от дублей двойная: <code>droppable()</code> в bloc + opId в очереди.</li>
+<li><b>Online-only (блокировка врача Минздравом):</b> контракт честно возвращает Left(NetworkFailure) — UI объясняет, что нужна сеть.</li></ul>
+<h3 class="s">Отказоустойчивость очереди</h3>
+<ul class="rules">
+<li>Ретраи: экспоненциальный backoff <b>с джиттером</b>, потолок попыток.</li>
+<li>После потолка → статус <b>dead</b> (dead-letter): запись не теряется и не долбит сервер; пользователь видит «не удалось отправить» с действием «повторить».</li>
+<li>Отказ сервера по валидации → компенсация optimistic-записи + честное сообщение (feedback-паттерн).</li>
+<li><b>Вложения (снимки, PDF анализов) — не в outbox.</b> Файлы синхронизируются отдельным конвейером по ссылке (upload → URL в сущности): большие блобы в очереди операций ломают и её, и БД.</li></ul>
+<div class="why"><b>Почему так</b>Эта модель — синтез официального offline-first гайда Flutter и production-разборов (outbox-паттерн, tombstones, rev-watermark из систем уровня AWS AppSync Delta Sync). Каждый элемент закрывает конкретный сценарий провала: без tombstone — «воскресающие» записи, без opId — двойные визиты, без dead-letter — вечный ретрай-шторм.</div>`,
+l:[['sync-contract','контракт с бэкендом'],['p-sync','пакет sync'],['p-database','пакет database']]},
+
+{i:'security',n:'02 · безопасность',t:'x',b:'doc',up:1,s:'Целевой профиль OWASP MAS-L2: восемь категорий MASVS 2.1 → конкретные меры проекта.',
+d:`<p>Медицинские данные граждан — максимальный класс чувствительности. Ориентир — <b>OWASP MASVS v2.1</b> (индустриальный стандарт мобильной безопасности): целевой профиль тестирования <b>MAS-L2</b> (defense-in-depth для healthcare/gov) + выборочно контроли <b>MAS-R</b>. Для L2 обязательна threat model — фиксируется до старта.</p>
+<h3 class="s">8 категорий MASVS → меры проекта</h3>
+<table><tr><th>категория</th><th>наши меры</th></tr>
+<tr><td>STORAGE</td><td>Токены/ключи — только flutter_secure_storage (Keystore/Keychain). БД целиком шифрована: SQLite3MultipleCiphers через <code>package:sqlite3</code> + Drift NativeDatabase (AES-256, ADR-008), ключ генерируется на устройстве и не покидает его. <b>Бэкапы отключены</b> (allowBackup=false, exclude из iCloud). PHI не попадает в: логи, краш-репорты, аналитические события, скриншот-кэш переключателя задач, клавиатурный кэш (secure-поля). Категория с максимумом находок в аудитах — потому расписана жёстче всех.</td></tr>
+<tr><td>CRYPTO</td><td>Только платформенные примитивы; никаких самописных шифров и ключей в коде/конфигах. Ротация ключа БД предусмотрена миграцией.</td></tr>
+<tr><td>AUTH</td><td>Короткий access (в памяти, не в БД) + refresh в secure storage с <b>ротацией</b>; авто-logout по неактивности; PIN + биометрия (local_auth) как локальный замок; RBAC-роли проверяются на клиенте (guard) и <b>обязательно</b> на сервере. Интеграция с гос-SSO (Түндүк) — через OIDC + PKCE.</td></tr>
+<tr><td>NETWORK</td><td>Только TLS; certificate pinning в prod (Dio) — <b>с backup-пинами и планом ротации</b>, иначе смена сертификата окирпичит приложения по всей стране.</td></tr>
+<tr><td>PLATFORM</td><td>FLAG_SECURE / запрет скриншотов на экранах PHI; маскирование в task switcher; осторожный clipboard (авто-очистка чувствительных полей); deep links валидируются в <a class="wl" data-go="pc-deeplinks">core/deeplinks</a>.</td></tr>
+<tr><td>CODE</td><td>Обфускация + split-debug-info в release; very_good_analysis; аудит зависимостей osv-scanner + лицензионный аудит в CI (см. <a class="wl" data-go="cicd">09 · CI/CD</a>).</td></tr>
+<tr><td>RESILIENCE</td><td>Выборочно: root/jailbreak-детект с мягкой деградацией (предупреждение + отключение офлайн-кэша, не жёсткий блок), Play Integrity / App Attest — включаем по требованию регулятора.</td></tr>
+<tr><td>PRIVACY</td><td>Минимизация: локальный кэш мед-записей с TTL и авто-очисткой (юр. требование согласуется заранее); обезличенные id в аналитике; экран согласий.</td></tr></table>
+<h3 class="s">Аудит-след (регуляторное для медсистем)</h3>
+<p>Каждый просмотр/изменение мед-карты врачом или сотрудником Минздрава пишется в <b>append-only аудит-лог</b> (кто, что, когда) — локально в отдельную таблицу и синхронизируется тем же outbox-механизмом с наивысшим приоритетом. Это не «фича безопасности», а требование доверия к гос-системе: пациент вправе знать, кто открывал его карту.</p>
+<ul class="ban">
+<li>PII/PHI в логах, крашах, аналитике — в т.ч. в dev-сборках.</li>
+<li>Access-токен в persistent-хранилище; ключ БД в коде/дефайнах.</li>
+<li>Пиннинг без backup-пина; секреты в git (только --dart-define-from-file).</li></ul>`,
+l:[['a-network','core/network'],['p-database','шифрование БД'],['conventions','конвенции и ревью']]},
+
+{i:'sync-contract',n:'03 · контракт с бэкендом',t:'x',b:'doc',s:'Что сервер обязан уметь ДО старта разработки — офлайн невозможно сделать чисто на клиенте.',
+d:`<p>Согласовать письменно до первого коммита — переделка после = ре-архитектура.</p>
+<ul class="rules">
+<li><b>Дельта-выдача:</b> <code>GET /entities?since=rev</code> по каждой сущности, включая tombstone-записи (isDeleted=true) в выдаче.</li>
+<li><b>Идемпотентность записи:</b> сервер принимает клиентский <code>opId</code> (UUID) и повтор той же операции не создаёт дубль.</li>
+<li><b>Серверные rev/updatedAt:</b> монотонные, назначаются сервером — база разрешения конфликтов.</li>
+<li><b>Клиентские id сущностей:</b> сервер принимает UUID, созданный на устройстве, как постоянный.</li>
+<li><b>Refresh-ротация + отзыв сессий;</b> роль в токене; 401/403 различимы.</li>
+<li><b>Валидационные ошибки — машиночитаемы</b> (код + поле), чтобы UI показал точную причину отказа офлайн-записи.</li>
+<li><b>Файлы:</b> presigned-upload для вложений, ссылка в сущности.</li>
+<li>Тайм-серверная точка (<code>/time</code>) — дрейф часов устройства не должен ломать LWW.</li></ul>`,
+l:[['offline','офлайн-модель'],['p-sync','пакет sync']]},
+
+{i:'testing',n:'04 · тестирование',t:'x',b:'doc',s:'Профиль пирамиды под Clean + BLoC: где тестов больше всего и почему.',
+d:`<table><tr><th>слой</th><th>инструменты</th><th>покрываем</th></tr>
+<tr><td>domain</td><td>package:test + mocktail</td><td>каждый use case на mock-контракте; инварианты value objects. Чистый Dart → миллисекунды; тестов здесь больше всего. Именно <code>package:test</code>, а не flutter_test — чтобы <code>dart test</code> шёл без Flutter (инвариант манифеста).</td></tr>
+<tr><td>data</td><td>mocktail, drift in-memory</td><td>repository_impl: happy / AppException→Failure / офлайн-ветки; <b>mappers — максимум покрытия</b> (даты, enum, unknown-значения — топ багов интеграции с гос-API); datasources на fake-адаптере Dio.</td></tr>
+<tr><td>presentation</td><td>bloc_test + MockBloc</td><td>blocTest: событие → seed → ожидаемые состояния; трансформеры (droppable на двойной submit!); view — widget-тест с MockBloc, без DI.</td></tr>
+<tr><td>сквозные</td><td>integration_test</td><td>золотой сценарий: логин → офлайн-запись → сеть → синк → на сервере ровно один визит.</td></tr></table>
+<p>Mock-реализация каждого контракта (<code>*_repository_mock.dart</code>) пишется вместе с abstract — это ещё и dev-режим без бэкенда. Самые опасные модули — <a class="wl" data-go="p-sync-engine">sync_engine</a> и <a class="wl" data-go="p-sync-resolver">conflict_resolver</a>: у них покрытие эталонное, тесты раньше второй офлайн-фичи.</p>`,
+l:[['f-appointments','эталонная фича']]},
+
+{i:'conventions',n:'05 · конвенции и анти-паттерны',t:'x',b:'doc',s:'Чистый код проекта: официальные BLoC-конвенции + мгновенные reject-ы на ревью.',
+d:`<h3 class="s">Конвенции (официальные, bloclibrary.dev)</h3>
+<ul class="rules">
+<li>События — <b>прошедшее время</b>: <code>AppointmentsSubscriptionRequested</code>, <code>AppointmentBookPressed</code>; стартовое — <code>…Started</code>.</li>
+<li>Состояния — существительные. Формы/офлайн-списки → один Freezed-класс + enum Status (данные видимы при ошибке); мастера/потоки → sealed-подклассы. Выбор фиксируется комментарием в state-файле.</li>
+<li>У Bloc нет публичных методов — только <code>add()</code>; подписки на стримы — приватные internal-события.</li>
+<li>bloc_concurrency на каждый handler осознанно: <code>droppable</code> — submit, <code>restartable</code> — поиск/подписки, <code>sequential</code> — очередь.</li>
+<li>Классы по роли: <code>*Page/*View/*Bloc/*UseCase-глагол/*RepositoryImpl/*RemoteDataSource/*Model/*Mapper</code>; файл = один публичный класс.</li>
+<li>Никаких магических значений: пути — в routes фичи, строки — в ARB, цвета — в design_system, конфиг — в AppConfig.</li></ul>
+<h3 class="s">Мгновенный reject</h3>
+<ul class="ban">
+<li>Bloc слушает Bloc напрямую (связь — через реактивный репозиторий или BlocListener).</li>
+<li><code>context.read&lt;Bloc&gt;()</code> внутри widgets/ — компоненты знают только параметры и колбэки.</li>
+<li>Entity с fromJson · DTO в состоянии · Drift-типы выше data-слоя.</li>
+<li>Импорт фичи из фичи; импорт apps из packages; регистрация зависимостей фичи в core мимо её модуля.</li>
+<li>Бизнес-правило во view (<code>if (role == doctor)</code> — место в use case/guard).</li>
+<li>God-bloc на несколько экранов; события в настоящем времени (FetchX).</li></ul>`,
+l:[['f-app-bloc','эталонный bloc'],['manifest','манифест']]},
+
+{i:'roadmap',n:'06 · роадмап и чек-лист',t:'x',b:'doc',s:'Порядок строительства «изнутри наружу» и чек-лист «не о чем жалеть».',
+d:`<pre>Этап 0  каркас: workspace + melos + lints + foundation + CI
+Этап 1  инфраструктура: networking → database(+шифрование) → design_system
+        → feature_auth (протаптывает: DI-модуль, routes, l10n, guard)
+Этап 2  citizen + feature_appointments ЦЕЛИКОМ изнутри наружу:
+        entity → контракт → use cases(+тесты) → data(+mock) → bloc(+bloc_test) → page/view
+Этап 3  sync-пакет на этой же фиче (первая офлайн-ЗАПИСЬ) + workmanager
+Этап 4  остальные фичи citizen → doctor (общие фичи ↑ в пакеты) → ministry
+        → приложение ④ (после утверждения его домена владельцем)
+Этап 5  hardening: pinning+ротация, FLAG_SECURE, obfuscation, аудит PII,
+        a11y Guideline-тесты + прогон TalkBack, perf-бюджеты на слабом Android</pre>
+<p>Смысл порядка: самый рискованный слой (офлайн+синк) прорабатывается на одной фиче в начале, пока проект маленький.</p>
+<h3 class="s">Чек-лист</h3>
+<ul class="rules">
+<li>domain компилируется без Flutter (<code>dart test</code> в пакете фичи).</li>
+<li>Каждый контракт: impl + mock; mock — в dev-окружении DI.</li>
+<li>Все события — прошедшее время; submit — droppable; подписки — restartable.</li>
+<li>Единый BlocObserver; в prod — без payload (PII).</li>
+<li>Фича самодостаточна: di/routes/l10n внутри; barrel не экспортирует data и bloc.</li>
+<li>ky — template-локаль; CI валит сборку при расхождении ARB-ключей.</li>
+<li>Бэкенд-контракт (<a class="wl" data-go="sync-contract">03</a>) подписан до старта.</li>
+<li><code>melos run gen && l10n && test</code> — зелёные на чистом клоне.</li>
+<li>Guideline-тесты a11y зелёные на каждом экране; форс-апдейт проверен интеграционным тестом.</li>
+<li>Новая фича = копия эталонной 1:1, ни одного решения «на месте».</li></ul>`,
+l:[['f-appointments','эталонная фича']]},
+
+{i:'perf',n:'07 · производительность',t:'x',b:'doc',up:1,s:'Бюджет 16 мс на кадр. Правила из официального perf-гайда, привязанные к нашим слоям.',
+d:`<p>Ориентир — реальный бюджетный Android (типовое устройство гражданина КР), не эмулятор; замеры — только в profile/release (debug в разы медленнее). Бюджет кадра ~16 мс на 60 Гц.</p>
+<h3 class="s">Правила по слоям</h3>
+<table><tr><th>где</th><th>правило</th></tr>
+<tr><td>view / widgets</td><td><b>const везде</b>, где позволяет компилятор (линт напоминает; официально — главный short-circuit ребилдов). Списки — только lazy: <code>ListView.builder</code> (+ <code>itemExtent</code> при одинаковой высоте — история визитов, реестры). Переиспользуемый кусок UI — <b>класс-виджет, не helper-метод</b> (официальная рекомендация).</td></tr>
+<tr><td>bloc ↔ view</td><td>Точечные ребилды: <code>BlocSelector</code> / <code>buildWhen</code> — при тике syncStatus не перерисовывается весь экран карты, только чип статуса. Не звать «setState-подобные» перестройки высоко в дереве.</td></tr>
+<tr><td>анимации</td><td>Никакого <code>Opacity</code> в анимациях — <code>FadeTransition/AnimatedOpacity</code>; статичное поддерево — в <code>child</code> у AnimatedBuilder; клип заранее, не в кадре; изолировать анимируемое <code>RepaintBoundary</code>.</td></tr>
+<tr><td>data / mappers</td><td>Тяжёлый маппинг больших выборок (полная мед-карта, реестры Минздрава) — в <code>Isolate.run</code>: главный поток не жуёт JSON тысяч записей. Пагинация из <a class="wl" data-go="p-foundation">foundation</a> — по умолчанию для всех списков.</td></tr>
+<tr><td>изображения</td><td>Снимки/сканы: <code>cacheWidth/cacheHeight</code> под реальный размер + кэш; oversized-картинки — топ-причина деградации на средних Android.</td></tr></table>
+<p>Контроль: DevTools frame chart на слабом устройстве по золотым сценариям перед каждым релизом; красные кадры на входе в мед-карту — блокер.</p>`,
+l:[['f-app-bloc','bloc: точечные ребилды'],['p-design','design_system']]},
+
+{i:'a11y',n:'08 · доступность',t:'x',b:'doc',up:1,s:'Гос-приложение для всех граждан: WCAG 2 / EN 301 549 как ориентир, Guideline-тесты в CI.',
+d:`<p>Официальная позиция Flutter: доступность закладывается с первого дня, стандарты — WCAG 2 и EN 301 549 (европейская норма для ICT; для гос-продукта это не «nice to have», а обязательство перед пожилыми и слабовидящими пользователями поликлиник).</p>
+<h3 class="s">Официальный чек-лист → наши носители</h3>
+<ul class="rules">
+<li><b>Тап-цели ≥ 48×48</b> и <b>контраст ≥ 4.5:1</b> (3:1 для крупного) — зашиты в токены и виджеты <a class="wl" data-go="p-design">design_system</a>, отдельно в фичах не решаются.</li>
+<li><b>Масштаб шрифта:</b> вёрстка обязана переживать максимальный системный шрифт (проверка на малом экране + max font — в регламенте ревью); textScaler не переопределяется руками.</li>
+<li><b>Screen readers:</b> у каждого интерактивного виджета — семантика (label из ARB, не «кнопка»); MergeSemantics для карточек (визит читается одной фразой), ExcludeSemantics — на декоративном.</li>
+<li><b>Озвучка языков:</b> ky/ru в одном экране — <code>TextSpan.locale</code>, чтобы TalkBack/VoiceOver брали правильный голос (официальный механизм).</li>
+<li><b>A11y × безопасность:</b> PIN/OTP-поля исключаются из семантики — скринридер не зачитывает секреты вслух.</li>
+<li>Важные действия обратимы (undo у отмены записи); авто-смена контекста без подтверждения запрещена.</li></ul>
+<h3 class="s">Автоматизация — Guideline API в CI</h3>
+<pre>await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+await expectLater(tester, meetsGuideline(textContrastGuideline));</pre>
+<p>Официальные a11y-тесты Flutter добавляются в widget-тест каждого экрана (test/a11y_test.dart в фиче) — размер целей, наличие label и контраст проверяет CI, а не глаз. Ручной прогон TalkBack/VoiceOver — по золотым сценариям перед релизом.</p>`,
+l:[['p-design','design_system'],['testing','тестирование']]},
+
+{i:'cicd',n:'09 · CI/CD и релизы',t:'x',b:'doc',up:1,s:'Конвейер поставки гос-приложений: диф-сборки, аудит зависимостей, форс-апдейт.',
+d:`<h3 class="s">Конвейер</h3>
+<pre>PR:    melos bootstrap → format → analyze → test (+a11y guideline) → <b>--diff</b>
+main:  сборка всех приложений × флейворы → obfuscation + split-debug-info
+       → символы в crash-сервис → staged rollout в сторы</pre>
+<ul class="rules">
+<li><b>--diff/--since:</b> гоняются только затронутые пакеты — монорепо остаётся быстрым при четырёх приложениях и десятках пакетов; кэш pub обязателен.</li>
+<li><b>Аудит supply-chain (гос-комплаенс):</b> osv-scanner на уязвимости зависимостей + лицензионный аудит в CI (практика VGV) — отчёт прикладывается к релизу для заказчика.</li>
+<li>Артефакты: подпись ключами из секрет-хранилища CI (не в репо); маппинги обфускации версионируются — иначе крэши нечитаемы.</li></ul>
+<h3 class="s">Форс-апдейт и kill-switch (критично для гос-безопасности)</h3>
+<p>Приложение при старте сверяет свою версию с <code>min_supported_version</code> из remote config (через <a class="wl" data-go="p-analytics">analytics</a>-абстракцию): ниже минимума → блокирующий экран «обновите приложение». Это единственный способ гарантированно выключить версию с дырой в безопасности по всей стране. Фиче-флаги из <a class="wl" data-go="a-config">config</a> дают kill-switch отдельной фичи без релиза. Оба механизма проверяются интеграционным тестом — сломанный форс-апдейт хуже его отсутствия.</p>`,
+l:[['r-ci','ci.yaml'],['security','безопасность']]},
+
+{i:'observability',n:'10 · наблюдаемость',t:'x',b:'doc',up:1,s:'Видеть здоровье системы в проде — особенно здоровье офлайн-синка.',
+d:`<p>Всё — через абстракции пакета <a class="wl" data-go="p-analytics">analytics</a>; ни одного прямого импорта вендора и ни байта PHI в телеметрии.</p>
+<ul class="rules">
+<li><b>Крэши:</b> цель — crash-free sessions ≥ 99.5%; breadcrumbs из BlocObserver — имена событий/переходов <b>без payload</b>; deobfuscation-символы загружаются релизным конвейером.</li>
+<li><b>Здоровье синка (главные метрики проекта):</b> глубина outbox, возраст watermark по таблицам, доля операций в dead, длительность цикла синка. Рост глубины outbox по стране = инцидент бэкенда, видимый раньше жалоб.</li>
+<li><b>Продуктовые события</b> — обезличенные id, согласие пользователя (MASVS-PRIVACY).</li>
+<li>Алерты на: всплеск AuthFailure (проблема SSO), всплеск ConflictFailure (дрейф часов/бэкенд), падение доли успешных pull.</li></ul>
+<div class="why"><b>Почему это архитектура, а не «потом»</b>Метрики синка требуют счётчиков внутри <a class="wl" data-go="p-sync-engine">sync_engine</a> и колонок в <a class="wl" data-go="p-db-tables">tables</a> — закладываются сейчас; прикрутить наблюдаемость к слепому синку задним числом почти невозможно.</div>`,
+l:[['p-sync','пакет sync'],['security','безопасность']]},
+
+{i:'sources',n:'11 · источники',t:'x',b:'doc',s:'На чём основан каждый блок атласа.',
+d:`<table><tr><th>источник</th><th>что взято</th></tr>
+<tr><td>bloclibrary.dev</td><td>архитектура 3 слоёв; naming conventions (события в прошедшем времени, стили state); запрет bloc-to-bloc; internal-события; реактивные репозитории как enterprise-норма.</td></tr>
+<tr><td>Uncle Bob + ResoCoder</td><td>Dependency Rule; контракт в domain, impl в data; Either&lt;Failure,T&gt;; разработка изнутри наружу; Screaming Architecture.</td></tr>
+<tr><td>docs.flutter.dev</td><td>offline-first (стратегии чтения/записи, фоновый синк), internationalization (gen-l10n, ARB, мультипакетно), recommendations (абстрактные репозитории, DI).</td></tr>
+<tr><td>OWASP MASVS v2.1 / MASTG</td><td>8 категорий, 24 контроля; профили MAS-L1/L2/R; healthcare/gov → L2; STORAGE — категория с максимумом находок.</td></tr>
+<tr><td>injectable (pub.dev)</td><td>micro-packages: @InjectableInit.microPackage → MicroPackageModule → externalPackageModulesBefore.</td></tr>
+<tr><td>auto_route (pub.dev)</td><td>типобезопасные маршруты: @RoutePage + кодоген; микро-роутеры пакетов и слияние routes в хост-роутере; guards AutoRouteGuard + reevaluateListenable (ADR-011).</td></tr>
+<tr><td>melos.invertase.dev + pub workspaces</td><td>оркестрация монорепо, resolution: workspace, скрипты по пакетам.</td></tr>
+<tr><td>my_quran (разобран по исходникам)</td><td>abstract + impl + mock для каждого репозитория; дизайн-система пакетом; FVM; workspace-конфиг.</td></tr>
+<tr><td>Production-разборы офлайна (Android system design, AWS AppSync Delta Sync и др.)</td><td>outbox-паттерн; tombstones («delete побеждает»); rev-watermark; клиентские UUID; attempts + lastError + dead-letter; вынос вложений из очереди.</td></tr>
+<tr><td>Монорепо-разборы (FUT Maidaan, freeCodeCamp)</td><td>ярусы зависимостей; фичи-пакеты с clean внутри.</td></tr>
+<tr><td>VGV Engineering (verygood.ventures)</td><td>4-слойная layered-архитектура и запрет кросс-зависимостей репозиториев/блоков; osv-scanner и лицензионный аудит в CI; предупреждение против over-abstraction; галерея виджетов (Widgetbook-подход).</td></tr>
+<tr><td>docs.flutter.dev · accessibility (+ testing)</td><td>чек-лист релиза (48×48, контраст 4.5:1, скринридеры, масштаб шрифта, обратимость действий); Guideline API для автотестов a11y; WCAG 2 и EN 301 549; TextSpan.locale для голоса озвучки.</td></tr>
+<tr><td>docs.flutter.dev · perf best practices</td><td>const как главный short-circuit; lazy builders; Opacity/saveLayer как источники jank; child у AnimatedBuilder; виджет-класс вместо helper-метода.</td></tr>
+<tr><td>code.claude.com/docs · memory + large codebases</td><td>распределённая ИИ-документация: вложенные CLAUDE.md подгружаются on-demand при работе с файлами зоны; корневой файл — правила репо + карта; локальные — до 200 строк, только специфика (ADR-005).</td></tr>
+<tr><td>dart.dev · package layout</td><td>публичный API пакета — lib/*.dart (barrel); вся реализация — lib/src/, импорт чужого src запрещён; integration_test/ для сквозных тестов (ADR-006).</td></tr></table>
+<p>Версии пакетов не фиксируются в атласе — сверяй на pub.dev, мажоры пиновать в корне workspace.</p>`},
+
+{i:'docs-map',n:'12 · карта документации',t:'x',b:'doc',up:1,s:'Распределённые CLAUDE.md: конституция в корне + локальные законы зон. Как ИИ-агент и человек находят правила.',
+d:`<p>Документация устроена как сама архитектура — ярусами (ADR-005). Корневой <code>CLAUDE.md</code> — конституция: правила работы, инварианты и <b>карта всех документов</b> (её раздел 10). В каждом пакете, приложении и фиче — свой <code>CLAUDE.md</code>: локальный закон зоны, который ИИ-агент подхватывает автоматически при работе с файлами зоны (штатная механика Claude Code для монорепо).</p>
+<h3 class="s">Иерархия</h3>
+<pre>CLAUDE.md                          <b>конституция + карта (раздел 10)</b>
+├─ packages/CLAUDE.md              ярусы и импорты
+│   ├─ &lt;пакет&gt;/CLAUDE.md           правила пакета (10 файлов)
+│   └─ features/CLAUDE.md          анатомия фичи · + файл в каждой из 3 фич
+└─ apps/CLAUDE.md                  правила яруса приложений
+    └─ &lt;app&gt;/CLAUDE.md             3 приложения · + файл в каждой из 7 их фич</pre>
+<h3 class="s">Правила системы</h3>
+<ul class="rules">
+<li>Локальный файл — только СПЕЦИФИКА зоны (до 200 строк); общие правила не дублируются — дублирование = будущий рассинхрон.</li>
+<li>Приоритет: конституция выше закона зоны; конфликт уровней — баг, чинится немедленно.</li>
+<li>Новый пакет/фича = его CLAUDE.md + строка в карте раздела 10 — пункт DoD конституции (§7).</li>
+<li>Прочие документы: README (вход для человека) · docs/THREAT_MODEL (обязательна для MAS-L2 до старта кода) · docs/BACKEND_CONTRACT (подписываемый производный узла 03) · docs/adr/ (журнал решений).</li></ul>
+<div class="why"><b>Почему так</b>Паттерн официальный (Claude Code docs: memory + large codebases) и индустриальный (стандарт AGENTS.md: «файл в каждом пакете, ближайший приоритетнее»). Правила зоны живут, версионируются и ревьюятся вместе с кодом зоны — документация не отстаёт от структуры; ИИ в любой точке репо несёт и конституцию, и локальный закон.</div>`,
+l:[['manifest','манифест'],['sources','источники'],['conventions','конвенции']]}
+]},
+
+{i:'r-pubspec',n:'pubspec.yaml',t:'f',b:'root',s:'Корень workspace.',
+d:`<p>Корневой манифест Dart pub workspaces (Dart ≥ 3.6): поле <code>workspace:</code> перечисляет все <code>apps/*</code> и <code>packages/*</code>. Каждый пакет объявляет <code>resolution: workspace</code> — один общий резолв зависимостей на весь монорепо, локальная линковка пакетов без publish.</p>
+<div class="why"><b>Почему</b>Современный Melos работает поверх pub workspaces (а не pubspec_overrides): один lock-файл, мгновенные кросс-пакетные правки, невозможность разъехаться версиями между приложениями.</div>`},
+{i:'r-melos',n:'melos: (в pubspec.yaml)',t:'f',b:'root',s:'Оркестрация Melos 8: секция в корневом pubspec, отдельного melos.yaml нет (ADR-009).',
+d:`<pre>melos:
+  scripts:
+    gen:   exec: dart run build_runner build -d   <b># freezed+json+retrofit+injectable+drift+auto_route</b>
+           orderDependents: true
+  l10n:    exec: flutter gen-l10n                 <b># во всех пакетах с l10n.yaml</b>
+  analyze: dart analyze .
+  test:    exec: flutter test
+  format:  dart format --set-exit-if-changed .</pre>
+<p>В CI на PR — <code>--diff</code>: гоняются только затронутые пакеты. Это главная механическая выгода монорепо: одна команда — весь кодоген/тесты по всем приложениям и фичам.</p>`},
+{i:'r-lints',n:'analysis_options.yaml',t:'f',b:'root',s:'Один набор правил на весь репозиторий.',
+d:`<p>Подключает пакет <a class="wl" data-go="p-lints">lints</a> (very_good_analysis + запреты импортов). Правила не обсуждаются в PR — их проверяет машина; ревью тратится на архитектуру, а не на запятые.</p>`},
+{i:'r-fvm',n:'.fvmrc',t:'f',b:'root',s:'Фиксация версии Flutter: 3.44.6 stable / Dart 3.12.2 (ADR-010).',
+d:`<p>FVM пинует точную версию Flutter локально и в CI (паттерн из production-репозитория my_quran). Все приложения обязаны собираться одним тулчейном — «у меня локально работает» исключается по построению.</p>`},
+{i:'r-ci',n:'.github/workflows/ci.yaml',t:'f',b:'root',s:'bootstrap → format → analyze → test → build.',
+d:`<p>PR: melos bootstrap → format-check → analyze → test (всё с <code>--diff</code>). main: сборка всех приложений по флейворам. Плюс джоба-страж: сверка ARB-ключей ru/en против template ky (расхождение валит сборку) и аудит зависимостей.</p>`},
+
+/* ═══════ APPS ═══════ */
+{i:'apps',n:'apps',t:'d',b:'app',s:'Четыре приложения — тонкие оболочки: собирают фичи и пакеты, своего кода — минимум.',
+d:`<p>В атласе разобраны три приложения: <b>citizen</b> ①, <b>doctor</b> ② и <b>ministry</b> ③. Четвёртое приложение экосистемы ④ зафиксировано конституцией проекта (CLAUDE.md), но его имя и домен ещё не утверждены владельцем — узел появится здесь после этого решения. Архитектура масштабируется на него 1:1: та же структура <code>main_* · app/ · features/</code>, те же пакеты и инварианты.</p>
+<div class="why"><b>Где механизмы</b>Общие движки (роутинг, тема, локализация, DI, ошибки) вынесены в пакет <a class="wl" data-go="p-core">packages/core</a> — папки <code>core/</code> внутри приложения больше нет. В <code>app/</code> остаётся тонкая сборка: <a class="wl" data-go="a-config">config</a>, <a class="wl" data-go="a-network">network</a> и <a class="wl" data-go="a-wiring">wiring</a> (списки маршрутов/делегатов/модулей своих фич).</div>`,c:[
+
+{i:'a-citizen',n:'citizen',t:'d',b:'app',s:'① Граждане: мед-карта, запись к врачу, карта клиник. Разобран полностью — остальные приложения экосистемы устроены так же.',c:[
+
+{i:'a-main',n:'main_dev · main_staging · main_prod .dart',t:'f',b:'app',s:'Три точки входа = три окружения.',
+d:`<p>Каждый флейвор создаёт свой <code>AppConfig</code> (env, baseUrl, флаги) и зовёт общий <a class="wl" data-go="a-bootstrap">bootstrap</a>. Значения — через <code>--dart-define-from-file=env/*.json</code>: секретов в git нет. На уровне платформ — productFlavors/schemes: разные applicationId (dev и prod живут рядом), иконки, имена.</p>
+<div class="why"><b>Почему</b>Реализация официального «абстрактные репозитории под разные окружения»: dev-флейвор поднимает приложение целиком на mock-репозиториях — разработка и демо без бэкенда.</div>`},
+
+{i:'a-app',n:'app/',t:'d',b:'core',s:'Composition root приложения: единственное место, где всё связывается воедино.',c:[
+{i:'a-bootstrap',n:'bootstrap.dart',t:'f',b:'core',s:'Строгий порядок запуска — каждый шаг зависит от предыдущего.',
+d:`<pre>runZonedGuarded(() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  1. AppConfig(flavor)            <b>// окружение известно всем ниже</b>
+  2. HydratedBloc.storage         <b>// до создания hydrated-кубитов</b>
+  3. await configureDependencies(env)  <b>// GetIt: база packages/core + модули фич</b>
+  4. Bloc.observer = AppBlocObserver()
+  5. Notifications.init(); Deeplinks.init()  <b>// обработчики до первого кадра</b>
+  6. runApp(const App());
+}, (e,s) => sl&lt;CrashReporter&gt;().record(e,s));  <b>// ни один краш не молчит</b></pre>
+<p>Порядок — не соглашение, а зависимость: push-хендлер, прилетевший до DI, уронит холодный старт из уведомления.</p>`},
+{i:'a-appdart',n:'app.dart',t:'f',b:'core',s:'MaterialApp.router: собран из движков packages/core.',
+d:`<p>Собирает MaterialApp.router из движков <a class="wl" data-go="p-core">packages/core</a>: тема через <a class="wl" data-go="pc-theme">ThemeCubit</a>, локаль через <a class="wl" data-go="pc-l10n">LocaleCubit</a>, роутер из <a class="wl" data-go="pc-router">router-механизма</a>. Конкретные списки маршрутов и делегатов приходят из <a class="wl" data-go="a-wiring">сборки приложения</a>. Своей логики нет.</p>`},
+{i:'a-observer',n:'app_bloc_observer.dart',t:'f',b:'core',s:'Один наблюдатель всех bloc/cubit приложения.',
+d:`<p>Логирует onEvent/onTransition/onError. Это суперсила BLoC: каждое изменение состояния в системе — именованное событие, видимое в одной точке. В prod шлёт только ошибки в <a class="wl" data-go="p-analytics">analytics</a>-абстракцию — <b>без payload</b> (PHI в телеметрию не утекает).</p>`},
+{i:'a-config',n:'config/',t:'d',b:'core',s:'AppConfig: env, baseUrl, фиче-флаги — своё у каждого приложения.',
+d:`<p>Владелец знания «какое это окружение». Все URL — отсюда (тип <code>Env</code> — из <a class="wl" data-go="p-foundation">foundation</a>); фиче-флаги выключают фичу без релиза (kill-switch), <code>min_supported_version</code> из remote config включает форс-апдейт (детали — <a class="wl" data-go="cicd">09 · CI/CD</a>).</p>
+<div class="why"><b>Почему в приложении, а не в core</b>baseUrl, набор флейворов и фиче-флаги у citizen, doctor, ministry разные — это и есть вариативность, ради которой composition root остаётся тонким в каждом приложении. Общие механизмы — в <a class="wl" data-go="p-core">packages/core</a>, различия — здесь.</div>`},
+{i:'a-network',n:'network/',t:'d',b:'core',s:'Сборка Dio этого приложения из пакета networking.',
+d:`<p>Берёт DioFactory из <a class="wl" data-go="p-networking">networking</a> и собирает конкретный клиент: baseUrl из <a class="wl" data-go="a-config">config</a>, интерсепторы, certificate pinning в prod (<b>с backup-пинами</b> — см. <a class="wl" data-go="security">безопасность</a>). «Как ходить в сеть» — в пакете; сборка с этим адресом и пинами — в приложении.</p>`},
+{i:'a-wiring',n:'wiring · router/di/l10n списки',t:'f',b:'core',s:'Сердце composition root: приложение подаёт свои списки в механизмы packages/core.',
+d:`<p>Не отдельная папка, а суть сборки в <code>app/</code>: приложение берёт движки из <a class="wl" data-go="p-core">packages/core</a> и «скармливает» им СВОЁ:</p>
+<ul class="rules">
+<li><a class="wl" data-go="pc-router">router</a> ← маршруты своих фич: <code>routes:[...scheduleRoutes, ...appointmentsRoutes]</code></li>
+<li><a class="wl" data-go="pc-l10n">l10n</a> ← список делегатов: общий + делегат каждой фичи</li>
+<li><a class="wl" data-go="pc-di">di</a> ← <code>externalPackageModulesBefore</code>: PackageModule каждой фичи</li></ul>
+<p>У doctor это <code>schedule + worklog + appointments</code>, у citizen — <code>clinics_map + appointments</code>. Механизм один, набор — свой. Здесь проходит граница «общее / это приложение».</p>`}]},
+
+{i:'a-features',n:'features/',t:'d',b:'pres',s:'Фичи, уникальные для citizen. Папка = имя пакета = feature_* (ADR-004); анатомия любой — копия эталонной feature_appointments + свой CLAUDE.md.',c:[
+{i:'a-clinics',n:'feature_clinics_map/',t:'d',b:'pres',s:'Карта поликлиник (уникальна для citizen).',
+d:`<p>Полная копия анатомии <a class="wl" data-go="f-appointments">feature_appointments</a>: di/ + routes/ + l10n/ + data/domain/presentation. Особенность — офлайн-тайлы карты решаются на уровне её data-слоя (кэш тайлов — отдельный datasource), выбор движка карт (flutter_map с офлайн-тайлами vs google_maps) — решение этой фичи, наружу не протекает.</p>
+<div class="why"><b>Правило повышения</b>Понадобится второе приложение (doctor) — фича переносится в packages/features/ переносом папки + pubspec. Код слоёв не меняется.</div>`}]}
+]},
+
+{i:'a-doctor',n:'doctor',t:'d',b:'app',s:'② Медики (CRM): расписание, пациенты, приёмы, учёт времени.',
+d:`<p>Структура идентична citizen: <code>main_* · app/ · features/</code>. Собственные фичи: <code>feature_schedule</code> (кто когда приходит), <code>feature_worklog</code> (CRM-учёт). Общие с citizen — <a class="wl" data-go="f-appointments">appointments</a> и <a class="wl" data-go="f-medrec">medical_records</a> — подключаются как пакеты: doctor видит те же данные с ролью врача (RBAC — в <a class="wl" data-go="f-auth">feature_auth</a> + сервер).</p>
+<div class="why"><b>Как doctor использует общее и хранит своё</b>Роутинг, тема, локализация-движок — из <a class="wl" data-go="p-core">packages/core</a>, общие для всех. А переводы фичи <code>schedule</code> («Начало смены», «Пациент») лежат <b>внутри самой фичи</b> (<a class="wl" data-go="f-app-l10n">l10n/ фичи</a>), в core не попадают. В <a class="wl" data-go="a-wiring">app-wiring</a> doctor лишь перечисляет свои фичи — и общий механизм подхватывает их переводы и маршруты.</div>`},
+{i:'a-ministry',n:'ministry',t:'d',b:'app',s:'③ Минздрав: реестры, контроль, аналитика, аудит.',
+d:`<p>Та же структура. Собственные фичи: <code>feature_doctors_registry</code>, <code>feature_facilities</code>, <code>feature_analytics</code> (агрегаты здравоохранения — не путать с телеметрией <a class="wl" data-go="p-analytics">packages/analytics</a>), <code>feature_audit</code> (журналы «кто открывал карту» — витрина аудит-следа из <a class="wl" data-go="security">безопасности</a>). Критичные операции (блокировка врача) — online-only по контракту: офлайн честно возвращает NetworkFailure.</p>`}
+]},
+
+/* ═══════ PACKAGES ═══════ */
+{i:'pkgs',n:'packages',t:'d',b:'infra',s:'Общий код. Ярусы: lints → foundation → инфраструктура → core (механизмы) → фичи. Группы infrastructure/ и design/ — организационные, на импорты не влияют. Стрелки импортов — только вниз.',c:[
+
+{i:'p-lints',n:'lints',t:'d',b:'infra',s:'Ярус 0 · правила кода как пакет.',
+d:`<p>Экспортирует analysis_options: very_good_analysis + запреты импортов (фича→фича, packages→apps, Flutter→domain) как машинные правила — например, custom_lint/import-линтером. Правила — зависимость, а не копипаста: обновил в одном месте — применилось везде. Сюда же — perf-линты (напоминание про const) и договорённость: линт не обсуждается в PR, его проверяет CI.</p>`},
+
+{i:'p-foundation',n:'foundation',t:'d',b:'infra',s:'Ярус 1 · фундамент (бывш. app_core). Чистый Dart: ни Flutter, ни Dio, ни Drift.',
+d:`<p>Переименован из <code>app_core</code> в <code>foundation</code>, чтобы единственным «core» в репозитории остался пакет механизмов (<a class="wl" data-go="p-core">packages/core</a>). Содержимое прежнее: чистый Dart-фундамент (Either, Failure, VO, Clock), на котором говорят все пакеты.</p>`,c:[
+{i:'p-fnd-result',n:'result/',t:'d',b:'domain',s:'Either<Failure,T> на sealed-классах Dart 3.',
+d:`<p>Свой sealed Either/Result вместо dartz (заброшен; fpdart — допустимая альтернатива, но своя реализация = ноль зависимостей и исчерпывающий switch из коробки). Плюс типы-удобства в <a class="wl" data-go="p-fnd-typedefs">typedefs</a>.</p>`},
+{i:'p-fnd-failures',n:'failures/',t:'d',b:'domain',s:'Failure (abstract base + final-ветки) — единый словарь отказов; sealed — на уровне доменных иерархий фич.',
+d:`<p><code>NetworkFailure · AuthFailure · ValidationFailure(поле, код) · ServerFailure · StorageFailure · ConflictFailure</code>. Sealed → bloc обязан обработать все ветки; ValidationFailure несёт машиночитаемый код с сервера (см. <a class="wl" data-go="sync-contract">контракт</a>) — UI показывает точную причину.</p>`},
+{i:'p-fnd-exceptions',n:'exceptions/',t:'d',b:'data',s:'AppException — что бросают datasources.',
+d:`<p>Зеркальная Failure иерархия исключений. Разделение намеренное: <b>исключения — механика data-слоя, Failure — язык домена</b>. Datasource бросает; repository_impl ловит и возвращает Left(Failure). Выше data исключения не летают.</p>`},
+{i:'p-fnd-usecase',n:'usecase/',t:'d',b:'domain',s:'Базовые интерфейсы сценариев.',
+d:`<pre>abstract interface class UseCase&lt;T,P&gt;      { ResultFuture&lt;T&gt; call(P params); }
+abstract interface class StreamUseCase&lt;T,P&gt;{ Stream&lt;T&gt; call(P params); }
+class NoParams { const NoParams(); }</pre>
+<p>Один класс = один бизнес-сценарий, единственный метод call. Про цену прокси-use-case'ов — честно в <a class="wl" data-go="f-app-usecases">usecases эталонной фичи</a>.</p>`},
+{i:'p-fnd-typedefs',n:'typedefs/',t:'f',b:'domain',s:'ResultFuture<T> и другие сокращения.',
+d:`<p><code>typedef ResultFuture&lt;T&gt; = Future&lt;Either&lt;Failure,T&gt;&gt;</code> и родня. Сигнатуры контрактов читаются одним взглядом.</p>`},
+{i:'p-fnd-logger',n:'logger/',t:'f',b:'infra',s:'Абстракция логгера.',
+d:`<p>Интерфейс здесь, реализация — в <a class="wl" data-go="pc-logging">core/logging</a> приложения. Пакеты логируют через абстракцию и не знают, куда это пишется.</p>`},
+{i:'p-fnd-utils',n:'utils/',t:'d',b:'infra',s:'Clock, валидаторы КР, extensions.',
+d:`<p>Абстракция Clock (тестируемое время — критично для LWW-конфликтов), валидаторы ИНН/телефона Кыргызстана, безопасные extensions. Только чистый Dart.</p>
+<p>Здесь же — тип <code>Env</code> (dev · staging · prod): чистый примитив без Flutter/Dio, потому и живёт на нижнем ярусе. Его принимают <a class="wl" data-go="a-config">AppConfig приложения</a> и фабрика <a class="wl" data-go="p-net-factory">dio_factory</a> — один источник окружений, а не дубли. Размещение именно в utils/ — допущение, подтвердить у владельца.</p>`},
+{i:'p-fnd-sync',n:'sync/',t:'d',b:'domain',s:'SyncStatus — общий словарь офлайн-статусов.',
+d:`<p><code>enum SyncStatus: synced · pending · conflict · dead</code> — часть предметной области (пользователь видит «ожидает отправки»), а не техническая деталь data-слоя. Один enum на весь репозиторий — его несут entities всех офлайн-фич и колонки <a class="wl" data-go="p-db-tables">tables</a>; дублирование по фичам исключено по построению (правило «общая сущность живёт ярусом ниже»).</p>`,
+l:[['offline','офлайн-модель'],['p-db-tables','sync-колонки таблиц']]},
+{i:'p-fnd-pagination',n:'pagination/',t:'d',b:'domain',s:'PageRequest / PagedResult — единый контракт пагинации.',
+d:`<p>Пагинация — по умолчанию для всех списков проекта (история визитов, реестры Минздрава — см. <a class="wl" data-go="perf">07 · производительность</a>): чистые типы без Flutter. Один контракт на весь монорепо — фичи не изобретают собственные «page/limit», контракты репозиториев говорят одними типами.</p>`,
+l:[['perf','перф-правило списков']]}]},
+
+{i:'p-infra',n:'infrastructure',t:'d',b:'infra',s:'Ярус 2 · сервисы-возможности: сеть, БД, синхронизация, телеметрия.',
+d:`<p>Организационная <b>группа</b> (папка), а не пакет: внутри — независимые пакеты-возможности. Группировка на импорты не влияет (пакеты подключаются по имени <code>package:networking/…</code>, не по пути) — она лишь делает верхний уровень <code>packages/</code> читаемым вместо плоской простыни.</p>`,c:[
+{i:'p-networking',n:'networking',t:'d',b:'infra',s:'Ярус 2 · КАК ходить в сеть. КУДА — знают datasources фич.',c:[
+{i:'p-net-factory',n:'dio_factory.dart',t:'f',b:'infra',s:'Сборка Dio: baseUrl, таймауты, интерсепторы.',
+d:`<p>Единственная фабрика HTTP-клиента. Принимает Env и список интерсепторов; ни одного URL внутри. Приложение конфигурирует её в <a class="wl" data-go="a-network">core/network</a>.</p>`},
+{i:'p-net-int',n:'interceptors/',t:'d',b:'infra',s:'Конвейер запроса.',
+d:`<pre>request → [connectivity → auth(Bearer) → <b>refresh(Queued)</b> → retry(GET+backoff) → log(masked)] → сервер</pre>
+<ul class="rules">
+<li><b>refresh_interceptor</b> — QueuedInterceptor: при 401 запросы встают в очередь, токен обновляется один раз (с ротацией refresh), очередь повторяется; неудача → глобальный logout через feature_auth.</li>
+<li><b>retry_interceptor</b> — экспоненциальный backoff с джиттером, <b>только идемпотентные GET</b>. Надёжность мутаций — задача outbox, ретраить POST здесь = двойная запись к врачу.</li>
+<li><b>connectivity_interceptor</b> — мгновенный fail в офлайне → NetworkException (быстрый переход репозитория на локальную ветку вместо ожидания таймаута).</li>
+<li><b>logging_interceptor</b> — только dev/staging, PHI-маскирование тел (MASVS-STORAGE).</li></ul>`},
+{i:'p-net-mapper',n:'error_mapper.dart',t:'f',b:'infra',s:'DioException → типизированный AppException.',
+d:`<p>Единственное место, знающее коды HTTP и типы ошибок Dio. Разбирает и машиночитаемые валидационные ответы сервера (код+поле) → ValidationException. Дальше по слоям летит уже типизированное.</p>`}]},
+
+{i:'p-database',n:'database',t:'d',b:'infra',s:'Ярус 2 · Drift + SQLite3MultipleCiphers: единая схема локальных данных, ядро офлайна.',c:[
+{i:'p-db-app',n:'app_database.dart',t:'f',b:'infra',s:'@DriftDatabase: шифрование, миграции.',
+d:`<p>NativeDatabase поверх <code>package:sqlite3</code> с нативным источником SQLite3MultipleCiphers (ADR-008; прежние sqlcipher-пакеты — EOL): <code>PRAGMA key</code> в setup-колбэке + обязательная runtime-проверка <code>PRAGMA cipher</code>. Ключ — из secure storage, генерируется на устройстве при первом запуске (MASVS-STORAGE/CRYPTO). Стратегия миграций объявлена с первого дня: schemaVersion + пошаговые onUpgrade; ротация ключа — отдельная миграция.</p>`},
+{i:'p-db-tables',n:'tables/',t:'d',b:'infra',up:1,s:'Таблицы предметки + служебные колонки синка + outbox.',
+d:`<p>patients, appointments, visits, prescriptions… У <b>каждой</b> синхронизируемой таблицы обязательные колонки: <code>id(UUID) · rev · updatedAt · syncStatus · isDeleted</code> (tombstone). Плюс служебные таблицы: <code>outbox</code> (opId, entityType, entityId, operation, payload, createdAt, attempts, lastError), <code>sync_watermarks</code> (таблица → последний rev), <code>audit_log</code> (append-only след доступа к PHI).</p>
+<div class="why"><b>Почему схема общая</b>Пациент один и тот же для citizen и doctor — схема данных описывает сущности системы, а не сценарии приложений. Сценарии (репозитории) живут в фичах.</div>`},
+{i:'p-db-daos',n:'daos/',t:'d',b:'infra',s:'DAO по предметным областям + реактивные watch().',
+d:`<p>Типизированные запросы и Drift-стримы <code>watch()</code> — фундамент stream-стратегии чтения. Наружу пакет отдаёт DAO через абстракции; local datasources фич оборачивают их, выше data Drift-типы не поднимаются.</p>`}]},
+
+{i:'p-sync',n:'sync',t:'d',b:'infra',up:1,s:'Ярус 2 · движок синхронизации: push(outbox) → pull(delta) → merge.',c:[
+{i:'p-sync-engine',n:'sync_engine.dart',t:'f',b:'infra',s:'Оркестратор цикла синка.',
+d:`<pre>триггеры: сеть появилась · workmanager · data-push с сервера · pull-to-refresh
+цикл:  1  PUSH  разгрузка outbox по порядку (opId = идемпотентность,
+              backoff+джиттер, потолок → status dead)
+       2  PULL  по каждой таблице: since=watermark[rev] → upsert(+tombstones)
+       3  MERGE конфликты → conflict_resolver; watermark сдвигается ТОЛЬКО
+              после успешного применения батча</pre>
+<p>Аудит-лог уходит первым приоритетом. Вложения — вне цикла (свой конвейер, см. <a class="wl" data-go="offline">офлайн-модель</a>). Самый тестируемый модуль проекта.</p>`},
+{i:'p-sync-watch',n:'connectivity_watcher.dart',t:'f',b:'infra',s:'connectivity_plus → триггер, с дебаунсом.',
+d:`<p>Слушает смену сети, дебаунсит дребезг (метро!), дёргает engine. Учитывает ограничения: синк тяжёлых таблиц — предпочтительно Wi-Fi/не-роуминг (конфигурируемо).</p>`},
+{i:'p-sync-resolver',n:'conflict_resolver.dart',t:'f',b:'infra',s:'Политика конфликтов по типам сущностей.',
+d:`<ul class="rules">
+<li>База — LWW по <b>серверному</b> rev/updatedAt (часы устройства не участвуют — дрейф закрыт /time из контракта).</li>
+<li>Медицинские записи: приоритет сервера (версия врача > локальная правка гражданина).</li>
+<li>Tombstone: <b>delete побеждает</b> всегда.</li>
+<li>Неразрешимое → syncStatus=conflict, запись показывается пользователю с выбором — молчаливая потеря данных запрещена.</li></ul>`},
+{i:'p-sync-bg',n:'background_sync.dart',t:'f',b:'infra',s:'workmanager: периодический фоновый цикл.',
+d:`<p>Constraints: только при сети, не при низком заряде (официальная рекомендация offline-гайда). Период — конфиг per-app. Push-сообщение с сервера может разбудить синк точечно — дешевле поллинга.</p>`}]},
+{i:'p-analytics',n:'analytics',t:'d',b:'infra',s:'Ярус 2 · Crashlytics/аналитика ЗА абстракцией.',
+d:`<p>Интерфейсы CrashReporter/Analytics + реализация на Firebase внутри пакета. Ни один другой пакет не импортирует Firebase напрямую — смена вендора (или требование гос-хостинга телеметрии) = правка одного пакета. События — обезличенные id, без PHI (MASVS-PRIVACY).</p>`}]},
+
+{i:'p-design-grp',n:'design',t:'d',b:'infra',s:'Ярус 2 · визуальный язык и общие строки. Группа (папка).',
+d:`<p>Организационная группа: дизайн-система и общие ARB-строки. Держится отдельно от <a class="wl" data-go="p-infra">infrastructure</a> — это ресурсы UI, а не сервисы-возможности.</p>`,c:[
+{i:'p-design',n:'design_system',t:'d',b:'infra',s:'Ярус 2 · единый визуальный язык всех приложений экосистемы.',
+d:`<p><code>tokens/</code> (цвета, радиусы, spacing) → <code>theme/</code> (AppTheme light/dark на токенах) → <code>widgets/</code> (MqButton, MqTextField, состояния Loading/Error/Empty, OfflineBanner, SyncStatusChip) → <code>gallery/</code> (мини-приложение-витрина, паттерн my_quran: каждый виджет виден глазами до встраивания).</p>
+<div class="why"><b>Почему пакетом</b>«Похожий дизайн, одна тема» из требований = поменял токен — изменилось во всех приложениях. Виджеты знают только параметры и колбэки: ни Bloc, ни сущностей домена здесь нет.</div>
+<p><b>Доступность — обязанность этого пакета:</b> тап-цели ≥ 48dp и контраст ≥ 4.5:1 зашиты в токены; у каждого интерактивного виджета — Semantics по умолчанию; поддержка масштабирования шрифта и highContrastTheme. Фичи получают доступность бесплатно, просто используя эти виджеты (см. <a class="wl" data-go="a11y">08 · доступность</a>). Gallery играет роль Widgetbook-каталога — в т.ч. для ручного прогона со скринридером.</p>`},
+{i:'p-l10n-shared',n:'localization_shared',t:'d',b:'infra',s:'ARB общих строк: кнопки, дни, тексты Failure.',
+d:`<p>Свой l10n.yaml, template — <b>ky</b> (гос-язык, эталон полноты; CI сверяет ru/en по ключам). Строки фич живут в фичах (<a class="wl" data-go="f-app-l10n">l10n/ фичи</a>); здесь — только по-настоящему общее, включая ключи для FailureToMessage.</p>`}]},
+
+{i:'p-core',n:'core',t:'d',b:'core',up:1,s:'Ярус 3 · общие Flutter-механизмы всех приложений: роутинг, тема, локализация, DI-база, ошибки. Движок — здесь, сборка — в apps.',
+d:`<p>Механизмы, которые раньше дублировались в <code>core/</code> каждого приложения, теперь живут одним пакетом. Каждый узел — это <b>движок</b>: правила и типы, из которых <a class="wl" data-go="a-app">composition root приложения</a> собирает конкретику. Граница простая: КАК работает (переключатель языка, guard навигации, тумблер темы, перевод ошибки в текст) — здесь; ЧТО именно подключено (список экранов, набор переводов, адрес сервера) — в приложении.</p>
+<div class="why"><b>Железное правило против циклов</b>packages/core НИКОГДА не импортирует фичу или <code>apps/</code>. Иначе цикл <code>core → feature → core</code>. Фичи, маршруты, делегаты и DI-модули подаёт приложение снаружи: слияние маршрутов auto_route (<code>...featureRouter.routes</code> в корневом <code>@AutoRouterConfig</code>), injectable <code>ExternalModule(...)</code>, <code>localizationsDelegates:[...]</code>. Это официальные механизмы (auto_route / injectable / gen-l10n), а не самодельные.</div>
+<p><b>Цена честно:</b> правка в packages/core задевает все четыре приложения сразу — поэтому здесь только стабильные механизмы, а вся вариативность вынесена в тонкий <a class="wl" data-go="a-wiring">app-wiring</a>.</p>`,
+l:[['a-app','composition root'],['a-wiring','сборка приложения'],['p-foundation','foundation (ярус ниже)']],c:[
+{i:'pc-di',n:'di/',t:'d',b:'core',s:'База GetIt + injectable (micro-package): провайдеры БД/secure storage/Clock/логгера. Dio собирает приложение (a-network).',
+d:`<pre>@InjectableInit( ... )                <b>// паттерн; список модулей фич — из приложения</b>
+Future&lt;void&gt; configureDependencies(...) => getIt.init( ... );</pre>
+<p>Здесь — <b>механизм</b> и third-party провайдеры уровня приложения (Dio из <a class="wl" data-go="p-networking">networking</a>, база, secure storage) как <code>@module</code>. Окружения injectable (<code>@Environment('dev')</code>) переключают Impl ↔ Mock. Конкретный <code>externalPackageModulesBefore</code> = модули фич этого приложения — задаёт <a class="wl" data-go="a-wiring">сборка</a>.</p>
+<div class="why"><b>Почему micro-packages</b>Официальный механизм injectable для мульти-пакетных проектов: фича регистрирует себя сама (<a class="wl" data-go="f-app-di">di/ фичи</a>), core даёт базу, приложение подключает модули одной строкой. Регистрация фичевых классов в core руками — reject.</div>`,
+l:[['f-app-di','di/ фичи'],['a-wiring','кто подаёт модули'],['p-networking','провайдер Dio']]},
+{i:'pc-router',n:'router/',t:'d',b:'core',s:'Механизм auto_route: каркас RootStackRouter, guards, shell-навигация. Список маршрутов — из приложения (ADR-011).',
+d:`<p>Даёт <b>правила</b>: <code>AuthGuard</code> (AutoRouteGuard: нет сессии → login; чужая роль → forbidden), <code>reevaluateListenable</code> на AuthBloc-стрим (смена сессии переоценивает guards), каркас shell-навигации AutoTabsRouter (<a class="wl" data-go="pc-widgets">app-shell</a>) и типы маршрутов. <b>Списка маршрутов здесь нет</b> — его собирает <a class="wl" data-go="a-wiring">приложение</a> из <a class="wl" data-go="f-app-routes">routes/ своих фич</a>: корневой <code>@AutoRouterConfig</code>-класс с <code>[...authRouter.routes, ...appointmentsRouter.routes]</code> и guards (ADR-011). core не знает ни одного экрана по имени.</p>`,
+l:[['a-wiring','кто подаёт маршруты'],['f-app-routes','routes/ фичи'],['pc-widgets','app-shell']]},
+{i:'pc-l10n',n:'l10n/',t:'d',b:'core',s:'Механизм локализации: LocaleCubit + сборщик делегатов. Переводы — в фичах.',
+d:`<p><b>Движок</b>: LocaleCubit (hydrated — помнит выбор ky/ru/en), Global*Localizations, правило «ky — эталон полноты». <b>Слов здесь нет.</b> Приложение <a class="wl" data-go="a-wiring">подаёт</a> список делегатов: <code>SharedL10n.delegate</code> из <a class="wl" data-go="p-l10n-shared">localization_shared</a> + делегат <a class="wl" data-go="f-app-l10n">каждой своей фичи</a>. Так фича держит свои переводы у себя, а core их только собирает — не засоряясь.</p>
+<div class="why"><b>Ровно то, что нужно</b>Переводы фичи doctor лежат внутри doctor; глобальный механизм переключения языка — общий. Строки в фичах, движок отдельно — официальный gen-l10n-паттерн (per-package ARB + агрегация делегатов).</div>`,
+l:[['f-app-l10n','l10n/ фичи'],['p-l10n-shared','общие строки'],['a-wiring','кто подаёт делегаты']]},
+{i:'pc-theme',n:'theme/',t:'d',b:'core',s:'ThemeCubit (light/dark, hydrated) + применение токенов design_system.',
+d:`<p>Тумблер темы, общий для всех приложений. Токены и AppTheme определены в <a class="wl" data-go="p-design">design_system</a>; здесь — выбор light/dark (hydrated ThemeCubit) и передача темы в MaterialApp. Фирменные отличия конкретного приложения, если появятся, — расширением поверх, в его сборке.</p>`,
+l:[['p-design','токены и тема']]},
+{i:'pc-error',n:'error/',t:'d',b:'core',s:'Failure → человеческий текст; глобальный презентер ошибок.',
+d:`<p><code>FailureToMessage</code>: маппинг веток Failure ядра из <a class="wl" data-go="p-foundation">foundation</a> в локализованные строки (ключи — в <a class="wl" data-go="p-l10n-shared">localization_shared</a>). Плюс глобальный презентер (snackbar/dialog) для ошибок вне экранов. Полностью общий для всех приложений — логики решений нет, только представление.</p>`,
+l:[['p-foundation','словарь Failure'],['p-l10n-shared','ключи строк']]},
+{i:'pc-deeplinks',n:'deeplinks/',t:'d',b:'core',s:'push/URI → location роутера, с валидацией.',
+d:`<p>Распарсить payload уведомления или входящий URI, <b>провалидировать</b> (MASVS-PLATFORM: диплинк — внешний ввод) и позвать <code>router.go(location)</code>. Механизм общий; сами location — собственность фич: «завтра приём» ведёт на <code>/appointments/:id</code>, объявленный в фиче.</p>`,
+l:[['security','валидация ввода'],['pc-router','router.go']]},
+{i:'pc-notif',n:'notifications/',t:'d',b:'core',s:'FCM: init, каналы, handlers → deeplinks/sync.',
+d:`<p>Инициализация push (через <a class="wl" data-go="p-analytics">analytics</a>-абстракцию Firebase), foreground/background-обработчики, каналы напоминаний. Data-messages «обнови данные» → триггер <a class="wl" data-go="p-sync">sync</a>. Тап по уведомлению → <a class="wl" data-go="pc-deeplinks">deeplinks</a>. Специфику своих типов уведомлений, если есть, регистрирует приложение.</p>`,
+l:[['p-sync','триггер синка'],['pc-deeplinks','переход по тапу']]},
+{i:'pc-logging',n:'logging/',t:'d',b:'core',s:'Реализация логгера из foundation + PII-маскирование.',
+d:`<p>Реализация абстракции логгера из <a class="wl" data-go="p-foundation">foundation</a>. Правило MASVS-STORAGE: ни одна строка с PHI не попадает в лог ни в одном окружении; в prod уровень — warnings+.</p>`,
+l:[['p-foundation','абстракция логгера'],['security','MASVS-STORAGE']]},
+{i:'pc-widgets',n:'widgets/',t:'d',b:'core',s:'App-shell: каркас с нижней навигацией, глобальные обёртки.',
+d:`<p>ScaffoldWithNavBar для ShellRoute (<a class="wl" data-go="pc-router">router</a>), обёртки connectivity-баннера. Не путать с <a class="wl" data-go="p-design">design_system</a> (переиспользуемые атомы) и с widgets/ фичи (компоненты экрана). Конфиг табов навигации подаёт приложение.</p>`,
+l:[['pc-router','ShellRoute'],['p-design','атомы UI']]}]},
+
+{i:'p-features',n:'features',t:'d',b:'infra',s:'Ярус 4 · фичи-пакеты: нужны 2+ приложениям. Clean-анатомия внутри.',c:[
+
+{i:'f-auth',n:'feature_auth',t:'d',b:'infra',s:'Вход, сессия, роли — нужна всем приложениям экосистемы.',
+d:`<p>Полная анатомия фичи (как у эталонной ниже). Специфика: domain — User, Role(citizen/doctor/ministry_staff), Permissions; data — токены в secure storage, OIDC+PKCE к гос-SSO (Түндүк); presentation — экраны логина/PIN/биометрии, переиспользуемые всеми приложениями. Экспортирует AuthBloc-стрим статуса — его слушает guard в <a class="wl" data-go="pc-router">core/router</a> каждого приложения.</p>
+<div class="why"><b>Почему пакет целиком</b>У auth общие и данные, и сценарии, и даже UI — редкий случай, когда фича переиспользуется на все 100%.</div>`},
+
+{i:'f-appointments',n:'feature_appointments',t:'d',b:'infra',s:'ЭТАЛОННАЯ ФИЧА · запись к врачу. Все остальные копируют её структуру 1:1.',
+d:`<p>Разобрана полностью — по ней протаптывается весь путь: offline-first чтение (stream) и запись (outbox), DI-модуль, свои роуты и локализация, полный набор слоёв. Нужна citizen и doctor → живёт пакетом.</p>
+<pre>feature_appointments/
+├── pubspec.yaml · l10n.yaml · CLAUDE.md
+├── lib/
+│   ├── feature_appointments.dart   <b>barrel: наружу только page/routes/di/entities</b>
+│   └── src/                        <b>вся реализация — чужой src не импортируется (ADR-006)</b>
+│       ├── di/ · routes/ · l10n/
+│       ├── data/        datasources · models · mappers · repositories
+│       ├── domain/      entities · value_objects · repositories · usecases · failures
+│       └── presentation/ bloc · page · view · widgets
+└── test/            зеркало lib/src 1:1 + a11y_test</pre>
+<p>Тест-дерево зеркалит lib/src 1:1 (<code>test/domain/usecases/…</code>) — навигация по тестам тривиальна; <code>test/a11y_test.dart</code> — Guideline-тесты доступности экранов фичи.</p>`,
+c:[
+{i:'f-app-barrel',n:'feature_appointments.dart',t:'f',b:'infra',s:'Barrel — публичный API фичи.',
+d:`<p>Экспортирует: Page, routes, DI-модуль, нужные entities. <b>Не экспортирует</b> data/* и bloc/*: внутренности недоступны соседям физически, а не по договорённости — вся реализация лежит в <code>lib/src/</code> (ADR-006), и импорт чужого src запрещён анализатором. Инкапсуляция модуля = свобода рефакторить data-слой, не трогая никого.</p>`},
+{i:'f-app-di',n:'di/appointments_module.dart',t:'f',b:'core',s:'Регистрация фичи: injectable micro-package.',
+d:`<p><code>@InjectableInit.microPackage()</code> — генерирует AppointmentsPackageModule. Внутри фичи аннотации: <code>@lazySingleton</code> — datasources, repository, use cases; <code>@injectable</code> (<b>factory!</b>) — bloc: жизнь блока = жизнь страницы, синглтон-bloc — утечка состояния между пациентами. Окружение dev подменяет Impl→Mock. Приложение подключает модуль одной строкой в <a class="wl" data-go="pc-di">core/di</a>.</p>`},
+{i:'f-app-routes',n:'routes/appointments_routes.dart',t:'f',b:'core',s:'Маршруты и пути — собственность фичи.',
+d:`<p>Константы путей (<code>/appointments</code>, <code>/appointments/:id/book</code>) + микро-роутер фичи: List&lt;AutoRoute&gt; (ADR-011), каждый маршрут ведёт на @RoutePage-страницу — <a class="wl" data-go="f-app-page">Page</a>. Диплинк-структура проектируется здесь: push «завтра приём» → location этой фичи, core лишь вызывает router.go.</p>`},
+{i:'f-app-l10n',n:'l10n/',t:'d',b:'core',s:'ARB фичи: ky (template) · ru · en.',
+d:`<p>Свой l10n.yaml → генерируется AppointmentsL10n + делегат (подключается в <a class="wl" data-go="pc-l10n">l10n-механизм core</a>). Виджеты фичи зовут AppointmentsL10n.of(context) — чужие ключи недоступны. Мультипакетная генерация — проверенный production-паттерн, <code>melos run l10n</code> собирает всё разом.</p>`},
+
+{i:'f-app-data',n:'data/',t:'d',b:'data',s:'Внешнее кольцо: знает Retrofit и Drift. Говорит DTO и исключениями.',c:[
+{i:'f-app-ds',n:'datasources/',t:'d',b:'data',s:'api + remote(a/impl) + local(a/impl).',
+d:`<p><code>appointments_api.dart</code> — Retrofit-интерфейс (@RestApi, эндпоинты фичи). <code>remote_data_source</code> (abstract+impl): тонкая обёртка api; DioException → AppException через error_mapper. <code>local_data_source</code> (abstract+impl): обёртка DAO из <a class="wl" data-go="p-db-daos">database</a>; watch()-стримы; <b>каждая запись = транзакция «строка сущности (pending) + строка в outbox»</b> — атомарно, чтобы не потерять операцию между двумя вставками.</p>
+<ul class="ban"><li>Either в datasources (они бросают; Either — уровнем выше).</li><li>Знание о connectivity (это забота repository_impl).</li></ul>`},
+{i:'f-app-models',n:'models/',t:'d',b:'data',s:'DTO: Freezed + json_serializable.',
+d:`<p>AppointmentModel, SlotModel — иммутабельные, fromJson/toJson генерируются. Правила больших приложений: <code>unknownEnumValue → .unknown</code> на каждый enum (tolerant reader: новый статус на сервере не роняет старый клиент); поля rev/updatedAt/syncStatus/isDeleted присутствуют в модели и в строке БД.</p>`},
+{i:'f-app-mappers',n:'mappers/',t:'d',b:'data',s:'Единственное место встречи DTO ↔ Entity.',
+d:`<p>Extension-методы toEntity()/toModel() + Drift-row↔Model. Вынесены отдельно ради юнит-тестов: конверсии дат, enum и null-полей — топ-источник багов интеграции с гос-API, покрытие здесь максимальное.</p>`},
+{i:'f-app-repo-impl',n:'repositories/',t:'d',b:'data',s:'impl + mock: оркестратор источников, владелец офлайна.',
+d:`<p><b>appointments_repository_impl.dart</b> — реализация контракта из domain. Чтение: stream-стратегия (локальный watch + фоновый remote-фетч в БД). Запись: optimistic через local+outbox → мгновенный Right; online-only ветки — честный Left(NetworkFailure). Каждый метод: <code>try { … } on AppException catch(e) { return Left(e.toFailure()); }</code>.</p>
+<p><b>appointments_repository_mock.dart</b> — контракт на фикстурах: dev-окружение DI, демо без бэкенда, быстрые widget-тесты (паттерн my_quran: mock пишется вместе с abstract, не «потом»).</p>`}]},
+
+{i:'f-app-domain',n:'domain/',t:'d',b:'domain',s:'Ядро. Чистый Dart. Пишется ПЕРВЫМ (изнутри наружу).',c:[
+{i:'f-app-entity',n:'entities/appointment.dart',t:'f',b:'domain',s:'Plain Dart + Equatable. Без fromJson.',
+d:`<p>Поля предметной области + <code>SyncStatus</code> — офлайн-статус <b>является</b> частью домена: пользователь видит «ожидает отправки», значит это бизнес-понятие. Не Freezed: у entity не бывает сериализации, а extends-ограничение Freezed конфликтует с иерархиями (известный вывод клин-практики). Equatable — стандарт BLoC-экосистемы.</p>`},
+{i:'f-app-vo',n:'value_objects/',t:'d',b:'domain',s:'Инварианты в типах.',
+d:`<p>SlotTime (не в прошлом, шаг 15 мин), PolicyNumber… Правило: у поля есть правило валидности → это VO, не String. Валидация в конструкторе → невалидное состояние непредставимо, проверки не размазаны по слоям.</p>`},
+{i:'f-app-contract',n:'repositories/appointments_repository.dart',t:'f',b:'domain',s:'Контракт — точка Dependency Inversion.',
+d:`<pre>abstract interface class AppointmentsRepository {
+  Stream&lt;List&lt;Appointment&gt;&gt; watchAppointments();
+  ResultFuture&lt;Appointment&gt; book(BookParams p);
+  ResultFuture&lt;void&gt; cancel(AppointmentId id);
+}</pre>
+<p>Лежит в domain; реализация — в data. Use cases тестируются на mock-контракте до единой строки сети — сердце подхода «изнутри наружу».</p>`},
+{i:'f-app-usecases',n:'usecases/',t:'d',b:'domain',s:'watch · book · cancel — один класс = один сценарий.',
+d:`<p>WatchAppointments (StreamUseCase — реактивное офлайн-чтение), BookAppointment (валидация VO + политика записи + контракт), CancelAppointment.</p>
+<div class="why"><b>Цена и размен — честно</b>Прокси-use-case «просто дёрни репозиторий» всё равно создаётся: +1 файл. Взамен: bloc не знает ни одного имени репозитория; когда «просто получить список» обрастёт политикой (в медицине обрастёт: роли, фильтр по учреждению) — меняется один класс. Несогласие с этим разменом = выбирать вариант MVVM+Riverpod целиком, а не половинить этот.</div>`},
+{i:'f-app-failures',n:'failures/booking_failure.dart',t:'f',b:'domain',s:'Доменные отказы фичи.',
+d:`<p>SlotTakenFailure, ClinicClosedFailure — своя sealed-иерархия фичи, расширяющая базовый Failure. Bloc мапит их в состояния исчерпывающим switch, без единого if по строкам сообщений.</p>`}]},
+
+{i:'f-app-pres',n:'presentation/',t:'d',b:'pres',s:'bloc · page · view · widgets — бизнес-логика во view/widgets исключена структурно.',c:[
+{i:'f-app-bloc',n:'bloc/',t:'d',b:'pres',s:'appointments_bloc + event + state (part-файлы).',
+d:`<p><b>События</b> (прошедшее время): SubscriptionRequested, BookPressed, CancelPressed, приватное _AppointmentsUpdated — подписка на repository.watch() через emit.forEach (официальный internal-паттерн). <b>Состояние</b>: один Freezed-класс + enum Status — офлайн-список обязан оставаться видимым при ошибке синка. <b>Трансформеры</b>: BookPressed → droppable (двойной тап ≠ два визита), подписка → restartable. <b>Ребилды</b>: view подписывается точечно — BlocSelector/buildWhen, чтобы тик syncStatus не перерисовывал экран целиком (см. <a class="wl" data-go="perf">07 · производительность</a>).</p>
+<ul class="ban"><li>Импорт repository (только use cases).</li><li>BuildContext, знание о виджетах, публичные методы.</li><li>Слушать другой bloc (связь — через реактивный репозиторий: календарь врача и список пациента живут от одного watch()-стрима).</li></ul>`},
+{i:'f-app-page',n:'page/appointments_page.dart',t:'f',b:'pres',s:'Единственное место wiring.',
+d:`<pre>BlocProvider(
+  create: (_) => sl&lt;AppointmentsBloc&gt;()
+    ..add(const AppointmentsSubscriptionRequested()),
+  child: const AppointmentsView(),
+)</pre>
+<p>Роут фичи указывает сюда; page принимает аргументы маршрута и создаёт bloc из DI. Вёрстки и логики нет. Разделение page/view = view тестируется с MockBloc без контейнера.</p>`},
+{i:'f-app-view',n:'view/appointments_view.dart',t:'f',b:'pres',s:'Только вёрстка и dispatch.',
+d:`<p>BlocBuilder/Listener, switch по состоянию, отправка событий по нажатиям. SyncStatusChip и OfflineBanner — из design_system. Ни одного бизнес-ветвления: «можно ли отменить приём» решает use case и приходит готовым флагом в состоянии.</p>`},
+{i:'f-app-widgets',n:'widgets/',t:'d',b:'pres',s:'Тупые компоненты экрана.',
+d:`<p>AppointmentCard, SlotPicker: данные — параметрами, действия — колбэками. Про Bloc не знают вообще (<code>context.read</code> здесь — reject): компонент переносится между экранами и в gallery без изменений.</p>`}]}
+]},
+
+{i:'f-medrec',n:'feature_medical_records',t:'d',b:'infra',s:'Мед-карта: citizen + doctor (+ ministry read-only).',
+d:`<p>Копия эталонной анатомии. Специфика: главный сценарий — WatchMedicalRecord (stream-чтение, карта открывается в селе без связи); вложения (снимки, PDF) — через файловый конвейер, не через outbox; каждый просмотр врачом пишется в audit_log (<a class="wl" data-go="security">безопасность</a>); ролевые срезы данных — в use cases + сервер.</p>`}
+]}
+]}
+];
+
+/* ═══════════════════ ДВИЖОК ═══════════════════ */
+const BADGE={domain:['domain · ядро','--l-domain'],data:['data · адаптеры','--l-data'],
+  pres:['presentation','--l-pres'],core:['core / app','--l-core'],
+  infra:['packages','--l-infra'],app:['приложение','--l-app'],
+  doc:['документ','--l-doc'],root:['корень репо','--l-root']};
+const byId={},parent={},flat=[];
+(function walk(list,par){list.forEach(n=>{byId[n.i]=n;parent[n.i]=par;flat.push(n);
+  if(n.c)walk(n.c,n);});})(DATA,null);
+
+const treeEl=document.getElementById('tree'),docEl=document.getElementById('doc');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function rowIcon(n){return n.c?'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>'
+  :'<svg class="chev blank" viewBox="0 0 24 24"></svg>'}
+function renderTree(){
+  const rec=list=>list.map(n=>
+    '<div class="node'+(n.c?'':' leaf')+'" data-id="'+n.i+'">'
+    +'<div class="row" tabindex="0" data-id="'+n.i+'">'+rowIcon(n)
+    +'<span class="nm">'+esc(n.n)+'</span>'
+    +'<i class="dot" style="background:var('+BADGE[n.b][1]+')"></i></div>'
+    +(n.c?'<div class="kids">'+rec(n.c)+'</div>':'')+'</div>').join('');
+  treeEl.innerHTML=rec(DATA);
+}
+function nodeEl(id){return treeEl.querySelector('.node[data-id="'+id+'"]')}
+function open(id,push=true){
+  const n=byId[id];if(!n)return;
+  /* дерево: раскрыть путь + подсветка */
+  treeEl.querySelectorAll('.row.on').forEach(r=>r.classList.remove('on'));
+  let p=n;while(p){const el=nodeEl(p.i);if(el&&p.c)el.classList.add('open');p=parent[p.i];}
+  const row=treeEl.querySelector('.row[data-id="'+id+'"]');
+  if(row){row.classList.add('on');row.scrollIntoView({block:'nearest'});}
+  /* хлебные крошки */
+  const chain=[];p=n;while(p){chain.unshift(p);p=parent[p.i];}
+  const crumb=chain.map((c,i)=>i===chain.length-1
+    ?'<span class="cur">'+esc(c.n)+'</span>'
+    :'<a href="#'+c.i+'">'+esc(c.n)+'</a>').join('<span class="sep">/</span>');
+  const [bl,bc]=BADGE[n.b];
+  const links=(n.l||[]).map(([tid,lb])=>'<a class="wl" data-go="'+tid+'">'+esc(lb)+'</a>').join('');
+  const di=flat.indexOf(n),prev=flat[di-1],next=flat[di+1];
+  docEl.innerHTML='<div class="doc"><div class="crumb">'+crumb+'</div>'
+    +'<div class="head"><h1'+(/\./.test(n.n)?' class="mono"':'')+'>'+esc(n.n)+'</h1>'
+    +'<span class="chip" style="color:var('+bc+');border-color:color-mix(in srgb,var('+bc+') 40%,transparent)">'+bl+'</span>'
+    +(n.up?'<span class="tag-up">▲ усилено</span>':'')+'</div>'
+    +(n.s?'<div class="sub">'+n.s+'</div>':'')
+    +(n.d||'<p style="color:var(--mut)">Раздел-контейнер: выбери узел внутри.</p>')
+    +(links?'<div class="links"><span class="lbl">связано</span>'+links+'</div>':'')
+    +'<div class="nav2">'
+    +'<button '+(prev?'data-go="'+prev.i+'"':'disabled')+'>← '+(prev?esc(prev.n):'')+'</button>'
+    +'<button '+(next?'data-go="'+next.i+'"':'disabled')+'>'+(next?esc(next.n):'')+' →</button>'
+    +'</div></div>';
+  document.querySelector('.main').scrollTop=0;
+  if(push&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
+  document.title=n.n+' · medhealth_kg атлас';
+  if(innerWidth<=860)treeEl.classList.remove('show');
+}
+/* клики */
+treeEl.addEventListener('click',e=>{
+  const row=e.target.closest('.row');if(!row)return;
+  const id=row.dataset.id,n=byId[id];
+  const el=nodeEl(id);
+  if(n.c&&e.target.closest('.chev')){el.classList.toggle('open');return;}
+  if(n.c)el.classList.add('open');
+  open(id);
+});
+treeEl.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){const row=e.target.closest('.row');
+    if(row){e.preventDefault();open(row.dataset.id);}}});
+docEl.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');
+  if(go&&!go.disabled){open(go.dataset.go);}});
+window.addEventListener('popstate',()=>{const id=location.hash.slice(1);if(byId[id])open(id,false);});
+/* поиск */
+const q=document.getElementById('q');let qt;
+q.addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{
+  const v=q.value.trim().toLowerCase();
+  treeEl.querySelectorAll('.node').forEach(el=>el.classList.remove('miss','hit'));
+  if(!v){treeEl.querySelectorAll('.node.open').forEach(el=>{
+    if(!['docs','apps','pkgs','a-citizen','p-features'].includes(el.dataset.id))el.classList.remove('open');});
+    baseOpen();return;}
+  const match=n=>(n.n+' '+(n.s||'')+' '+(n.d||'')).replace(/<[^>]+>/g,' ').toLowerCase().includes(v);
+  const keep=new Set();
+  flat.forEach(n=>{if(match(n)){keep.add(n.i);let p=parent[n.i];
+    while(p){keep.add(p.i);p=parent[p.i];}}});
+  flat.forEach(n=>{const el=nodeEl(n.i);if(!el)return;
+    if(keep.has(n.i)){el.classList.add('hit');if(n.c)el.classList.add('open');}
+    else el.classList.add('miss');});
+},120);});
+/* клавиши ← → между узлами */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const cur=location.hash.slice(1),i=flat.findIndex(n=>n.i===cur);
+  if(e.key==='ArrowLeft'&&flat[i-1])open(flat[i-1].i);
+  if(e.key==='ArrowRight'&&flat[i+1])open(flat[i+1].i);
+});
+document.getElementById('burger').addEventListener('click',()=>treeEl.classList.toggle('show'));
+function baseOpen(){['docs','apps','pkgs','a-citizen','p-features'].forEach(id=>{
+  const el=nodeEl(id);if(el)el.classList.add('open');});}
+renderTree();baseOpen();
+open(byId[location.hash.slice(1)]?location.hash.slice(1):'manifest',false);
+</script>
+</body>
+</html>

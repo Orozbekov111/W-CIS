@@ -1,0 +1,10 @@
+# Пакет правил кода (путь packages/lints; имя medhealth_lints —
+# имя «lints» занято официальным пакетом dart.dev и ломало бы резолв транзитивов).
+name: medhealth_lints
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  very_good_analysis: ^10.3.0

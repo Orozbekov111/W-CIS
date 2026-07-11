@@ -1,0 +1,82 @@
+# CI монорепо (эталон §20): стражи конституции → формат → кодоген → анализ → тесты + supply-chain.
+# Команды прямые: melos временно отключён (статус — ADR-009); сборка приложений
+# по флейворам добавится вместе с генерацией платформ (этап приложений).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    name: Стражи конституции
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tool/check_atlas.mjs
+      - run: node tool/check_docs_map.mjs
+      - run: node tool/check_arb_keys.mjs
+      - run: node tool/check_imports.mjs
+
+  quality:
+    name: Формат · кодоген · анализ · тесты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Версия Flutter — единственный источник .fvmrc (ADR-010)
+        run: echo "FLUTTER_VERSION=$(jq -r .flutter .fvmrc)" >> "$GITHUB_ENV"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Формат (генерат не в git и не проверяется)
+        run: dart format --set-exit-if-changed packages apps tool
+      - name: Локализации (ky — template)
+        run: cd packages/design/localization_shared && flutter gen-l10n
+      - name: Кодоген drift
+        run: cd packages/infrastructure/database && dart run build_runner build --delete-conflicting-outputs
+      - name: Кодоген injectable
+        run: cd packages/core && dart run build_runner build --delete-conflicting-outputs
+      - run: dart analyze --fatal-infos .
+      - name: Тесты чистого Dart (инвариант §4 п.1 — без Flutter-окружения)
+        run: |
+          for p in packages/foundation packages/infrastructure/networking packages/infrastructure/database; do
+            (cd "$p" && dart test)
+          done
+      - name: Widget-тесты
+        run: |
+          for p in packages/design/design_system packages/core; do
+            (cd "$p" && flutter test)
+          done
+
+  # Supply-chain (гос-комплаенс, эталон §20): PR — только новые уязвимости, main — полный скан.
+  osv-pr:
+    name: OSV-Scanner (diff)
+    if: github.event_name == 'pull_request'
+    permissions:
+      actions: read
+      security-events: write
+      contents: read
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@v2.3.8
+
+  osv-full:
+    name: OSV-Scanner (полный)
+    if: github.event_name == 'push'
+    permissions:
+      actions: read
+      security-events: write
+      contents: read
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.3.8

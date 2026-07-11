@@ -1,0 +1,2 @@
+# Один набор правил на весь репозиторий — из пакета правил (packages/lints, эталон §4.3).
+include: package:medhealth_lints/analysis_options.yaml

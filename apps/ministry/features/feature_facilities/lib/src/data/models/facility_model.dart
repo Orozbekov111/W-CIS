@@ -1,0 +1,1 @@
+// DTO медучреждения (tolerant reader)

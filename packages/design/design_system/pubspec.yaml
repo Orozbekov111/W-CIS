@@ -1,0 +1,15 @@
+# Дизайн-система: токены → тема → виджеты → галерея. Только Flutter, без внешних зависимостей.
+name: design_system
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  medhealth_lints:
