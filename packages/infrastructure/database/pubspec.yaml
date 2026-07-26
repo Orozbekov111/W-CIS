@@ -6,7 +6,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  drift: ^2.34.0
+  drift: ^2.34.2
   foundation:
   meta: ^1.18.0 # @visibleForTesting на конструкторе, обходящем шифрование
   sqlite3: ^3.3.0
