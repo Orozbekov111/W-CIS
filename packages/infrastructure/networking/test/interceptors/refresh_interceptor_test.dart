@@ -124,6 +124,54 @@ void main() {
     },
   );
 
+  test(
+    'после провала refresh новые запросы (ре-логин) снова умеют refresh',
+    () async {
+      refreshResult = false;
+      await interceptor.onError(unauthorized(sentRequest()), _MockHandler());
+      expect(logoutCalls, 1);
+
+      // Пользователь вошёл заново: свежий запрос получает ЖИВОЕ поколение —
+      // «мёртвое» похоронено вместе с провалом, refresh снова работает.
+      refreshResult = true;
+      when(() => dio.fetch<Object?>(any())).thenAnswer(
+        (i) async => Response(
+          requestOptions: i.positionalArguments.first as RequestOptions,
+          statusCode: 200,
+        ),
+      );
+      final handler = _MockHandler();
+      await interceptor.onError(unauthorized(sentRequest()), handler);
+
+      expect(refreshCalls, 2);
+      verify(() => handler.resolve(any())).called(1);
+    },
+  );
+
+  test(
+    'второй 401 уже повторённого запроса → ошибка дальше, цикла refresh нет',
+    () async {
+      when(() => dio.fetch<Object?>(any())).thenAnswer(
+        (i) async => Response(
+          requestOptions: i.positionalArguments.first as RequestOptions,
+          statusCode: 200,
+        ),
+      );
+      final options = sentRequest();
+      await interceptor.onError(unauthorized(options), _MockHandler());
+      expect(refreshCalls, 1);
+
+      // Отозванный доступ при живом refresh-эндпоинте: повторённый запрос
+      // снова 401 — уходит с ошибкой, а не в бесконечный refresh→повтор.
+      final handler = _MockHandler();
+      await interceptor.onError(unauthorized(options), handler);
+
+      expect(refreshCalls, 1);
+      verify(() => handler.next(any())).called(1);
+      verify(() => dio.fetch<Object?>(any())).called(1);
+    },
+  );
+
   test('не-401 проходит мимо: refresh не дёргается', () async {
     final options = sentRequest();
     final serverError = DioException(

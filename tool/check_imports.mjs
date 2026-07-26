@@ -3,7 +3,10 @@
 //   1) фича не зависит от фичи (pubspec);
 //   2) packages/ не зависят от приложений (pubspec);
 //   3) domain-слой — чистый Dart: ни flutter/dio/drift/retrofit (import в lib/src/domain/**);
-//   4) чужой lib/src не импортируется (package:X/src/... вне пакета X).
+//   4) чужой lib/src не импортируется (package:X/src/... вне пакета X);
+//   5) порог содержимого (ADR-015): у фич done|partial из матрицы docs/STATUS.md в lib/src/domain
+//      есть содержательный код (не только однострочные комментарии-заглушки) — иначе проверка №3
+//      тривиально-зелёная на пустом контенте.
 // Использование: node tool/check_imports.mjs
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -68,7 +71,21 @@ for (const file of dartFiles) {
   }
 }
 
-console.log(`pubspec: ${pubspecs.length} | dart: ${dartFiles.length}`);
+// 5) Порог содержимого: done|partial-фичи обязаны иметь содержательный domain.
+const statusMd = readFileSync(join(root, 'docs/STATUS.md'), 'utf8');
+const yamlBlock = statusMd.match(/```yaml\n([\s\S]*?)```/)?.[1] ?? '';
+const matureFeatures = [...yamlBlock.matchAll(/-\s*\{\s*path:\s*(\S*features\/\S+?),\s*tier:\s*\d+,\s*status:\s*(done|partial)\b/g)]
+  .map(m => m[1]);
+const meaningful = (src) => src.split('\n')
+  .filter(l => { const t = l.trim(); return t && !t.startsWith('//'); }).length;
+for (const feature of matureFeatures) {
+  const domainFiles = dartFiles.filter(f =>
+    relative(root, f).startsWith(join(feature, 'lib', 'src', 'domain') + sep));
+  const total = domainFiles.reduce((n, f) => n + meaningful(readFileSync(f, 'utf8')), 0);
+  if (!total) fails.push(`${feature}: статус done/partial, но lib/src/domain пуст (заглушки) — статус или код лгут`);
+}
+
+console.log(`pubspec: ${pubspecs.length} | dart: ${dartFiles.length} | зрелых фич (порог domain): ${matureFeatures.length}`);
 if (fails.length) { console.error('FAIL — нарушения направлений импортов:'); fails.forEach(f => console.error('  ' + f)); }
 else console.log('направления импортов: OK');
 process.exit(fails.length ? 1 : 0);

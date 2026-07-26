@@ -1,6 +1,39 @@
-# фича авторизации: вход, сессия, роли, гос-SSO
+# фича авторизации: вход, сессия, роли, гос-SSO; локальный замок PIN + биометрия (ADR-013)
 name: feature_auth
 publish_to: none
 environment:
   sdk: ^3.12.0
 resolution: workspace
+
+dependencies:
+  auto_route: ^11.1.0
+  bloc_concurrency: ^0.3.0
+  core:
+  design_system:
+  equatable: ^2.1.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.0
+  flutter_localizations:
+    sdk: flutter
+  flutter_secure_storage: ^10.3.0
+  foundation:
+  get_it: ^9.2.0
+  injectable: ^3.0.0
+  intl: ^0.20.2 # точную версию пинит flutter_localizations SDK (3.44.6 → 0.20.2)
+  local_auth: ^3.0.2 # биометрия (Face ID / отпечаток) — только data-слой (ADR-013)
+  pointycastle: ^4.0.0 # PBKDF2-верификатор PIN — только data-слой (ADR-013)
+
+dev_dependencies:
+  auto_route_generator: '>=10.0.0 <10.6.0' # 10.6 (lean_builder→analyzer 13) конфликтует с пином test_api Flutter 3.44 — та же граница, что у injectable_generator
+  bloc_test: ^10.0.0
+  build_runner: ^2.15.0
+  flutter_test:
+    sdk: flutter
+  injectable_generator: ^3.0.0 # та же граница, что в core: 3.1 конфликтует с пином test_api Flutter 3.44
+  medhealth_lints:
+  mocktail: ^1.0.5
+  test: ^1.31.0 # чистые domain/data-тесты без Flutter (инвариант §4.1); версию пинит test_api Flutter 3.44
+
+flutter:
+  generate: true # обязательный флаг для flutter gen-l10n (вывод — в output-dir из l10n.yaml)

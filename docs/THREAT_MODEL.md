@@ -1,3 +1,8 @@
+---
+status: active
+verified: 2026-07-18
+---
+
 # THREAT MODEL — MedHealth KG
 
 > Статус: **v1 заполнена 2026-07-11** (требование MASVS v2.1 профиля MAS-L2: threat model — до старта кода;

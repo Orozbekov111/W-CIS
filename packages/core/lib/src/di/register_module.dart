@@ -18,8 +18,15 @@ abstract class RegisterModule {
   @lazySingleton
   FlutterSecureStorage get secureStorage => const FlutterSecureStorage();
 
+  /// Один инстанс логгера, зарегистрированный дважды: конкретный
+  /// [TalkerAppLogger] нужен сборке app/ (observer/route-observer/dev-экран —
+  /// им нужен доступ к Talker), а весь прикладной код и фичи получают его же
+  /// через минимальный интерфейс [AppLogger] (инвариант §4 п.3). ADR-012.
   @lazySingleton
-  AppLogger logger(Env env) => MaskingConsoleLogger(env: env);
+  TalkerAppLogger talkerLogger(Env env) => TalkerAppLogger(env: env);
+
+  @lazySingleton
+  AppLogger logger(TalkerAppLogger impl) => impl;
 
   /// БД открывается один раз на старте (@preResolve): ключ AES-256 генерируется
   /// на устройстве при первом запуске и живёт только в Keystore/Keychain (ADR-008).
@@ -39,7 +46,8 @@ abstract class RegisterModule {
     );
   }
 
-  /// 32 криптослучайных байта → base64url (без падёжных символов для PRAGMA).
+  /// 32 криптослучайных байта → base64url: алфавит не содержит кавычек и
+  /// спецсимволов, способных сломать PRAGMA key (padding «=» безвреден).
   static String _generateKey() {
     final random = Random.secure();
     final bytes = List<int>.generate(32, (_) => random.nextInt(256));

@@ -2,6 +2,8 @@
 // Страж локализации (узел r-ci атласа): ky — template-эталон полноты;
 // наборы ключей ru/en обязаны совпадать с ky в каждом l10n-комплекте.
 // Расхождение валит CI — пользователь не должен увидеть пустой ключ.
+// Порог содержимого (ADR-015): у зон done|partial из матрицы docs/STATUS.md ARB не могут быть
+// пустыми — «страж, который не может упасть, хуже отсутствия стража».
 // Использование: node tool/check_arb_keys.mjs
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, dirname, basename } from 'node:path';
@@ -37,5 +39,19 @@ for (const ky of kyFiles) {
     if (extra.length) { console.error(`FAIL ${relative(root, p)} — лишние ключи (добавь сначала в ky): ${extra}`); bad++; }
   }
 }
-console.log(`l10n-комплектов: ${kyFiles.length} | ${bad ? 'РАСХОЖДЕНИЯ: ' + bad : 'ключи ky/ru/en: OK'}`);
+// Порог содержимого: ARB зон done|partial (матрица docs/STATUS.md) обязаны быть непустыми.
+const statusMd = readFileSync(join(root, 'docs/STATUS.md'), 'utf8');
+const yamlBlock = statusMd.match(/```yaml\n([\s\S]*?)```/)?.[1] ?? '';
+const matureZones = [...yamlBlock.matchAll(/-\s*\{\s*path:\s*(\S+?),\s*tier:\s*\d+,\s*status:\s*(done|partial)\b/g)]
+  .map(m => m[1]);
+for (const ky of kyFiles) {
+  const rel = relative(root, ky);
+  const zone = matureZones.find(z => rel.startsWith(z + '/'));
+  if (zone && keysOf(ky).size === 0) {
+    console.error(`FAIL ${rel} — зона «${zone}» имеет статус done/partial, но template-ARB пуст`);
+    bad++;
+  }
+}
+
+console.log(`l10n-комплектов: ${kyFiles.length} | ${bad ? 'РАСХОЖДЕНИЯ: ' + bad : 'ключи ky/ru/en: OK (+непустые ARB в done/partial-зонах)'}`);
 process.exit(bad ? 1 : 0);

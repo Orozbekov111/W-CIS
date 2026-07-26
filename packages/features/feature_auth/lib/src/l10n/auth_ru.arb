@@ -1,1 +1,29 @@
-{ "@@locale": "ru" }
+{
+  "@@locale": "ru",
+
+  "lockTitle": "Введите PIN-код",
+  "lockBiometricButton": "Войти по биометрии",
+  "lockBiometricFace": "Войти по распознаванию лица",
+  "lockBiometricFingerprint": "Войти по отпечатку пальца",
+  "lockBiometricIris": "Войти по сканеру радужки",
+  "lockBiometricReason": "Подтвердите личность, чтобы открыть приложение",
+  "lockErrorWrongPin": "{count, plural, =1{Неверный PIN. Осталась 1 попытка} few{Неверный PIN. Осталось {count} попытки} other{Неверный PIN. Осталось {count} попыток}}",
+  "lockErrorLockedOut": "Слишком много попыток. Повторите через {seconds} сек",
+  "lockErrorBiometricUnavailable": "Биометрия сейчас недоступна. Введите PIN-код",
+  "lockErrorBiometricDismissed": "Не распознано. Попробуйте ещё раз или введите PIN-код",
+  "lockErrorGeneric": "Что-то пошло не так. Попробуйте ещё раз",
+
+  "setupTitleEnter": "Придумайте PIN-код",
+  "setupTitleConfirm": "Повторите PIN-код",
+  "setupErrorFormat": "PIN-код должен состоять из {length} цифр",
+  "setupErrorTrivial": "Слишком простой PIN-код. Выберите другой",
+  "setupErrorMismatch": "PIN-коды не совпадают. Начните заново",
+  "setupErrorGeneric": "Не удалось сохранить PIN-код. Попробуйте ещё раз",
+
+  "offerTitle": "Входить по биометрии?",
+  "offerBody": "Быстрая и безопасная разблокировка без ввода PIN. PIN-код сохранится",
+  "offerEnable": "Включить",
+  "offerSkip": "Позже",
+
+  "keypadBackspace": "Стереть"
+}

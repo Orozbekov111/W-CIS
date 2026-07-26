@@ -9,6 +9,8 @@ final class ErrorPresenter {
   final GlobalKey<ScaffoldMessengerState> messengerKey;
 
   void show(String message) {
+    // ScaffoldMessenger ставит снек-бары в очередь: без сброса текущего серия
+    // ошибок показывалась бы поочерёдно с задержкой — нам нужна сразу последняя.
     messengerKey.currentState
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));

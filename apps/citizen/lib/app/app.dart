@@ -1,1 +1,1 @@
-// MaterialApp.router из движков packages/core: тема (ThemeCubit), локаль (LocaleCubit), роутер; своей логики нет — только сборка
+// MaterialApp.router из движков packages/core: тема (ThemeCubit), локаль (LocaleCubit), роутер; navigatorObservers: buildNavigatorObservers(logger) — AutoRouteObserver + TalkerRouteObserver (dev); dev-экран логов talkerLogsScreen(logger) за скрытым debug-жестом (ADR-012). Своей логики нет — только сборка

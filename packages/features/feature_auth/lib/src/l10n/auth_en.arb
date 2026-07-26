@@ -1,1 +1,29 @@
-{ "@@locale": "en" }
+{
+  "@@locale": "en",
+
+  "lockTitle": "Enter your PIN",
+  "lockBiometricButton": "Unlock with biometrics",
+  "lockBiometricFace": "Unlock with face recognition",
+  "lockBiometricFingerprint": "Unlock with fingerprint",
+  "lockBiometricIris": "Unlock with iris scan",
+  "lockBiometricReason": "Verify your identity to unlock the app",
+  "lockErrorWrongPin": "{count, plural, =1{Wrong PIN. 1 attempt left} other{Wrong PIN. {count} attempts left}}",
+  "lockErrorLockedOut": "Too many attempts. Try again in {seconds} s",
+  "lockErrorBiometricUnavailable": "Biometrics unavailable right now. Enter your PIN",
+  "lockErrorBiometricDismissed": "Not recognized. Try again or enter your PIN",
+  "lockErrorGeneric": "Something went wrong. Please try again",
+
+  "setupTitleEnter": "Create a PIN",
+  "setupTitleConfirm": "Repeat your PIN",
+  "setupErrorFormat": "PIN must be {length} digits",
+  "setupErrorTrivial": "This PIN is too simple. Choose another one",
+  "setupErrorMismatch": "PINs don't match. Start over",
+  "setupErrorGeneric": "Couldn't save your PIN. Please try again",
+
+  "offerTitle": "Unlock with biometrics?",
+  "offerBody": "Fast and secure unlocking without a PIN. Your PIN is kept as a fallback",
+  "offerEnable": "Enable",
+  "offerSkip": "Later",
+
+  "keypadBackspace": "Delete"
+}

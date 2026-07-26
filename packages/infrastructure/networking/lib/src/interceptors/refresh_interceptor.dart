@@ -16,6 +16,11 @@ final class RefreshInterceptor extends QueuedInterceptor {
 
   static const _generationKey = 'auth_generation';
 
+  /// Флаг «уже повторён после refresh»: второй 401 того же запроса уходит
+  /// с ошибкой, а не в бесконечный цикл refresh→повтор→401 (доступ отозван
+  /// при живом refresh-эндпоинте).
+  static const _retriedKey = 'auth_retried';
+
   final Dio Function() _dio;
 
   /// true — сессия обновлена (feature_auth сохранил новую пару токенов).
@@ -42,6 +47,9 @@ final class RefreshInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     if (err.response?.statusCode != 401) return handler.next(err);
+    if (err.requestOptions.extra[_retriedKey] == true) {
+      return handler.next(err);
+    }
 
     final sentGeneration =
         err.requestOptions.extra[_generationKey] as int? ?? -1;
@@ -51,7 +59,11 @@ final class RefreshInterceptor extends QueuedInterceptor {
       // Первый 401 текущего поколения — единственный, кто обновляет сессию.
       final refreshed = await _refreshSession();
       if (!refreshed) {
+        // Хороним ТЕКУЩЕЕ поколение и открываем новое: после ре-логина
+        // запросы не должны наследовать «мёртвое» поколение — иначе refresh
+        // остался бы выключенным до перезапуска приложения.
         _deadGeneration = _generation;
+        _generation++;
         await _onSessionExpired();
         return handler.next(err);
       }
@@ -60,7 +72,9 @@ final class RefreshInterceptor extends QueuedInterceptor {
 
     try {
       // Повтор исходного запроса: AuthInterceptor подставит уже новый токен.
-      final options = err.requestOptions..extra[_generationKey] = _generation;
+      final options = err.requestOptions
+        ..extra[_generationKey] = _generation
+        ..extra[_retriedKey] = true;
       handler.resolve(await _dio().fetch<Object?>(options));
     } on DioException catch (retryError) {
       handler.next(retryError);

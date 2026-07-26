@@ -1,3 +1,8 @@
+---
+status: active
+verified: 2026-07-18
+---
+
 # 003. Переименование app_core → foundation; группировка packages/ в infrastructure/ и design/
 
 Дата: 2026-07-06 · Статус: accepted · Уточняет: [ADR-002](002-packages-core-obshchie-mehanizmy.md) (часть про имена)

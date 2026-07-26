@@ -370,12 +370,15 @@ d:`<p>Документация устроена как сама архитект
 │   └─ features/CLAUDE.md          анатомия фичи · + файл в каждой из 3 фич
 └─ apps/CLAUDE.md                  правила яруса приложений
     └─ &lt;app&gt;/CLAUDE.md             3 приложения · + файл в каждой из 7 их фич</pre>
-<h3 class="s">Правила системы</h3>
+<h3 class="s">Правила системы (полный свод — docs/constitution/docs-rules.md, ADR-015)</h3>
 <ul class="rules">
-<li>Локальный файл — только СПЕЦИФИКА зоны (до 200 строк); общие правила не дублируются — дублирование = будущий рассинхрон.</li>
+<li>Локальный файл — только ДЕЛЬТА зоны (не более 40 строк содержимого); общие правила не дублируются — дублирование = будущий рассинхрон.</li>
+<li><b>Один факт — один дом:</b> фаза, счётчики и статусы готовности зон живут только в <code>docs/STATUS.md</code>; остальные ссылаются, не копируют.</li>
+<li><b>Жизненный цикл:</b> у каждого MD — фронтматтер <code>status: active|draft|historical|superseded</code> + <code>verified</code>; документ без статуса не существует (страж check_doc_status). Исторические снимки начинаются с предупреждения.</li>
 <li>Приоритет: конституция выше закона зоны; конфликт уровней — баг, чинится немедленно.</li>
 <li>Новый пакет/фича = его CLAUDE.md + строка в карте раздела 10 — пункт DoD конституции (§7).</li>
-<li>Прочие документы: README (вход для человека) · docs/THREAT_MODEL (обязательна для MAS-L2 до старта кода) · docs/BACKEND_CONTRACT (подписываемый производный узла 03) · docs/adr/ (журнал решений).</li></ul>
+<li><b>Правило без стража — пожелание:</b> 7 стражей tool/*.mjs (атлас · карта доков · ARB · импорты · фронтматтер · атлас↔диск · workspace↔CI↔STATUS); нестражимое помечается [manual-review].</li>
+<li>Прочие документы: README (вход для человека) · docs/STATUS.md (дом фактов состояния) · docs/constitution/docs-rules.md (правила документации) · docs/THREAT_MODEL (обязательна для MAS-L2 до старта кода) · docs/BACKEND_CONTRACT (подписываемый производный узла 03) · docs/adr/ (журнал решений).</li></ul>
 <div class="why"><b>Почему так</b>Паттерн официальный (Claude Code docs: memory + large codebases) и индустриальный (стандарт AGENTS.md: «файл в каждом пакете, ближайший приоритетнее»). Правила зоны живут, версионируются и ревьюятся вместе с кодом зоны — документация не отстаёт от структуры; ИИ в любой точке репо несёт и конституцию, и локальный закон.</div>`,
 l:[['manifest','манифест'],['sources','источники'],['conventions','конвенции']]}
 ]},
@@ -425,8 +428,9 @@ d:`<pre>runZonedGuarded(() async {
 <p>Порядок — не соглашение, а зависимость: push-хендлер, прилетевший до DI, уронит холодный старт из уведомления.</p>`},
 {i:'a-appdart',n:'app.dart',t:'f',b:'core',s:'MaterialApp.router: собран из движков packages/core.',
 d:`<p>Собирает MaterialApp.router из движков <a class="wl" data-go="p-core">packages/core</a>: тема через <a class="wl" data-go="pc-theme">ThemeCubit</a>, локаль через <a class="wl" data-go="pc-l10n">LocaleCubit</a>, роутер из <a class="wl" data-go="pc-router">router-механизма</a>. Конкретные списки маршрутов и делегатов приходят из <a class="wl" data-go="a-wiring">сборки приложения</a>. Своей логики нет.</p>`},
-{i:'a-observer',n:'app_bloc_observer.dart',t:'f',b:'core',s:'Один наблюдатель всех bloc/cubit приложения.',
-d:`<p>Логирует onEvent/onTransition/onError. Это суперсила BLoC: каждое изменение состояния в системе — именованное событие, видимое в одной точке. В prod шлёт только ошибки в <a class="wl" data-go="p-analytics">analytics</a>-абстракцию — <b>без payload</b> (PHI в телеметрию не утекает).</p>`},
+{i:'a-observer',n:'app_bloc_observer.dart',t:'f',b:'core',s:'Регистрация общего наблюдателя bloc/cubit.',
+d:`<p>Движок — <a class="wl" data-go="pc-log-obsv">AppBlocObserver</a> из packages/core (цветной onEvent/onTransition через Talker, обрезка до 80, ADR-012); здесь только регистрация <code>Bloc.observer = AppBlocObserver(logger)</code> в bootstrap. Это суперсила BLoC: каждое изменение состояния — именованное событие в одной точке. В prod шлёт только ошибки в <a class="wl" data-go="p-analytics">analytics</a>-абстракцию — <b>без payload</b> (PHI в телеметрию не утекает).</p>`,
+l:[['pc-log-obsv','движок в core'],['pc-logging','логирование']]},
 {i:'a-config',n:'config/',t:'d',b:'core',s:'AppConfig: env, baseUrl, фиче-флаги — своё у каждого приложения.',
 d:`<p>Владелец знания «какое это окружение». Все URL — отсюда (тип <code>Env</code> — из <a class="wl" data-go="p-foundation">foundation</a>); фиче-флаги выключают фичу без релиза (kill-switch), <code>min_supported_version</code> из remote config включает форс-апдейт (детали — <a class="wl" data-go="cicd">09 · CI/CD</a>).</p>
 <div class="why"><b>Почему в приложении, а не в core</b>baseUrl, набор флейворов и фиче-флаги у citizen, doctor, ministry разные — это и есть вариативность, ради которой composition root остаётся тонким в каждом приложении. Общие механизмы — в <a class="wl" data-go="p-core">packages/core</a>, различия — здесь.</div>`},
@@ -448,9 +452,23 @@ d:`<p>Полная копия анатомии <a class="wl" data-go="f-appointm
 
 {i:'a-doctor',n:'doctor',t:'d',b:'app',s:'② Медики (CRM): расписание, пациенты, приёмы, учёт времени.',
 d:`<p>Структура идентична citizen: <code>main_* · app/ · features/</code>. Собственные фичи: <code>feature_schedule</code> (кто когда приходит), <code>feature_worklog</code> (CRM-учёт). Общие с citizen — <a class="wl" data-go="f-appointments">appointments</a> и <a class="wl" data-go="f-medrec">medical_records</a> — подключаются как пакеты: doctor видит те же данные с ролью врача (RBAC — в <a class="wl" data-go="f-auth">feature_auth</a> + сервер).</p>
-<div class="why"><b>Как doctor использует общее и хранит своё</b>Роутинг, тема, локализация-движок — из <a class="wl" data-go="p-core">packages/core</a>, общие для всех. А переводы фичи <code>schedule</code> («Начало смены», «Пациент») лежат <b>внутри самой фичи</b> (<a class="wl" data-go="f-app-l10n">l10n/ фичи</a>), в core не попадают. В <a class="wl" data-go="a-wiring">app-wiring</a> doctor лишь перечисляет свои фичи — и общий механизм подхватывает их переводы и маршруты.</div>`},
+<div class="why"><b>Как doctor использует общее и хранит своё</b>Роутинг, тема, локализация-движок — из <a class="wl" data-go="p-core">packages/core</a>, общие для всех. А переводы фичи <code>schedule</code> («Начало смены», «Пациент») лежат <b>внутри самой фичи</b> (<a class="wl" data-go="f-app-l10n">l10n/ фичи</a>), в core не попадают. В <a class="wl" data-go="a-wiring">app-wiring</a> doctor лишь перечисляет свои фичи — и общий механизм подхватывает их переводы и маршруты.</div>`,c:[
+{i:'a-doc-features',n:'features/',t:'d',b:'pres',s:'Фичи, уникальные для doctor. Папка = имя пакета = feature_* (ADR-004); анатомия — копия эталона + свой CLAUDE.md.',c:[
+{i:'a-schedule',n:'feature_schedule/',t:'d',b:'pres',s:'Расписание врача: смены, приёмы, лента дня.',
+d:`<p>Полная копия анатомии <a class="wl" data-go="f-appointments">feature_appointments</a>. WorkShift несёт SyncStatus; сохранение смены — offline-first (outbox); политика пересечения смен — в use case SaveWorkShift; VO TimeRange (инвариант start &lt; end). Календарь и список пациента живут от одного watch()-стрима (bloc-to-bloc запрещён).</p>`,l:[['offline','офлайн-модель'],['f-appointments','эталон']]},
+{i:'a-worklog',n:'feature_worklog/',t:'d',b:'pres',s:'CRM-учёт: приёмы, длительность, заметки врача.',
+d:`<p>Полная копия анатомии эталона. Запись учёта — offline-first (outbox); LogWorkEntry валидирует VO LoggedDuration. Заметки врача — PHI: не попадают в логи/аналитику; поля — secure-клавиатурный режим (без кэша подсказок).</p>`,l:[['security','безопасность (PHI)'],['f-appointments','эталон']]}]}]},
 {i:'a-ministry',n:'ministry',t:'d',b:'app',s:'③ Минздрав: реестры, контроль, аналитика, аудит.',
-d:`<p>Та же структура. Собственные фичи: <code>feature_doctors_registry</code>, <code>feature_facilities</code>, <code>feature_analytics</code> (агрегаты здравоохранения — не путать с телеметрией <a class="wl" data-go="p-analytics">packages/analytics</a>), <code>feature_audit</code> (журналы «кто открывал карту» — витрина аудит-следа из <a class="wl" data-go="security">безопасности</a>). Критичные операции (блокировка врача) — online-only по контракту: офлайн честно возвращает NetworkFailure.</p>`}
+d:`<p>Та же структура. Собственные фичи: <code>feature_doctors_registry</code>, <code>feature_facilities</code>, <code>feature_analytics</code> (агрегаты здравоохранения — не путать с телеметрией <a class="wl" data-go="p-analytics">packages/analytics</a>), <code>feature_audit</code> (журналы «кто открывал карту» — витрина аудит-следа из <a class="wl" data-go="security">безопасности</a>). Критичные операции (блокировка врача) — online-only по контракту: офлайн честно возвращает NetworkFailure.</p>`,c:[
+{i:'a-min-features',n:'features/',t:'d',b:'pres',s:'Фичи, уникальные для ministry. Папка = имя пакета = feature_* (ADR-004); анатомия — копия эталона + свой CLAUDE.md.',c:[
+{i:'a-docreg',n:'feature_doctors_registry/',t:'d',b:'pres',s:'Реестр врачей: просмотр, контроль, блокировка.',
+d:`<p>Полная копия анатомии эталона. Чтение реестра — stream с офлайн-копией; <b>блокировка врача — online-only</b>: офлайн → честный Left(NetworkFailure), без outbox. Блокировка — необратимая операция: подтверждение в UI + серверная проверка роли; событие — в audit_log; BlockDoctor в bloc — droppable.</p>`,l:[['offline','офлайн-модель (online-only)'],['f-appointments','эталон']]},
+{i:'a-facilities',n:'feature_facilities/',t:'d',b:'pres',s:'Реестр медучреждений: карточки, статусы, регионы.',
+d:`<p>Полная копия анатомии эталона. Чтение — stream с офлайн-копией; смена статуса учреждения — политика в use case (online-only или outbox — решить на реализации по протоколу и зафиксировать в CLAUDE.md фичи). VO FacilityCode — инвариант формата кода учреждения.</p>`,l:[['f-appointments','эталон']]},
+{i:'a-min-analytics',n:'feature_analytics/',t:'d',b:'pres',s:'Аналитика здравоохранения: агрегированные показатели, дашборды, отчёты.',
+d:`<p>Полная копия анатомии эталона. Работает ТОЛЬКО с агрегированными обезличенными данными — PHI не попадает by design. НЕ путать с телеметрией <a class="wl" data-go="p-analytics">packages/analytics</a> — импортов между ними нет и быть не может. Экспорт отчёта — online-only; чтение показателей — stream с офлайн-кэшем агрегатов; тяжёлые выборки — Isolate.run, графики — lazy + RepaintBoundary.</p>`,l:[['p-analytics','НЕ телеметрия'],['perf','перф-бюджеты'],['f-appointments','эталон']]},
+{i:'a-audit',n:'feature_audit/',t:'d',b:'pres',s:'Витрина аудит-следа: кто, что и когда открывал в мед-данных.',
+d:`<p>Полная копия анатомии эталона. Строго read-only: фича ЧИТАЕТ append-only audit_log; никаких мутаций журнала из UI — записи создают другие фичи/слои. Доступ к самой витрине — тоже аудируемое действие. Выборки по периоду/субъекту — через use cases; политика доступа — use case + сервер.</p>`,l:[['security','аудит-след'],['f-appointments','эталон']]}]}]}
 ]},
 
 /* ═══════ PACKAGES ═══════ */
@@ -474,8 +492,9 @@ class NoParams { const NoParams(); }</pre>
 <p>Один класс = один бизнес-сценарий, единственный метод call. Про цену прокси-use-case'ов — честно в <a class="wl" data-go="f-app-usecases">usecases эталонной фичи</a>.</p>`},
 {i:'p-fnd-typedefs',n:'typedefs/',t:'f',b:'domain',s:'ResultFuture<T> и другие сокращения.',
 d:`<p><code>typedef ResultFuture&lt;T&gt; = Future&lt;Either&lt;Failure,T&gt;&gt;</code> и родня. Сигнатуры контрактов читаются одним взглядом.</p>`},
-{i:'p-fnd-logger',n:'logger/',t:'f',b:'infra',s:'Абстракция логгера.',
-d:`<p>Интерфейс здесь, реализация — в <a class="wl" data-go="pc-logging">core/logging</a> приложения. Пакеты логируют через абстракцию и не знают, куда это пишется.</p>`},
+{i:'p-fnd-logger',n:'logger/',t:'f',b:'infra',s:'Абстракция логгера (минимальный интерфейс).',
+d:`<p>Интерфейс здесь (4 метода, чистый Dart), реализация — в <a class="wl" data-go="pc-logging">core/logging</a> на Talker (ADR-012). Пакеты логируют через абстракцию и не знают движок. Доменная семантика (<code>startup</code>, <code>auth*</code>, <code>security*</code>) — НЕ в интерфейсе, а отдельным слоем <a class="wl" data-go="pc-log-events">app_events</a> в core: foundation остаётся минимальным.</p>`,
+l:[['pc-logging','реализация'],['pc-log-events','семантика']]},
 {i:'p-fnd-utils',n:'utils/',t:'d',b:'infra',s:'Clock, валидаторы КР, extensions.',
 d:`<p>Абстракция Clock (тестируемое время — критично для LWW-конфликтов), валидаторы ИНН/телефона Кыргызстана, безопасные extensions. Только чистый Dart.</p>
 <p>Здесь же — тип <code>Env</code> (dev · staging · prod): чистый примитив без Flutter/Dio, потому и живёт на нижнем ярусе. Его принимают <a class="wl" data-go="a-config">AppConfig приложения</a> и фабрика <a class="wl" data-go="p-net-factory">dio_factory</a> — один источник окружений, а не дубли. Размещение именно в utils/ — допущение, подтвердить у владельца.</p>`},
@@ -571,18 +590,49 @@ l:[['security','валидация ввода'],['pc-router','router.go']]},
 {i:'pc-notif',n:'notifications/',t:'d',b:'core',s:'FCM: init, каналы, handlers → deeplinks/sync.',
 d:`<p>Инициализация push (через <a class="wl" data-go="p-analytics">analytics</a>-абстракцию Firebase), foreground/background-обработчики, каналы напоминаний. Data-messages «обнови данные» → триггер <a class="wl" data-go="p-sync">sync</a>. Тап по уведомлению → <a class="wl" data-go="pc-deeplinks">deeplinks</a>. Специфику своих типов уведомлений, если есть, регистрирует приложение.</p>`,
 l:[['p-sync','триггер синка'],['pc-deeplinks','переход по тапу']]},
-{i:'pc-logging',n:'logging/',t:'d',b:'core',s:'Реализация логгера из foundation + PII-маскирование.',
-d:`<p>Реализация абстракции логгера из <a class="wl" data-go="p-foundation">foundation</a>. Правило MASVS-STORAGE: ни одна строка с PHI не попадает в лог ни в одном окружении; в prod уровень — warnings+.</p>`,
-l:[['p-foundation','абстракция логгера'],['security','MASVS-STORAGE']]},
+{i:'pc-logging',n:'logging/',t:'d',b:'core',up:1,s:'Реализация логгера на Talker + PHI-маскирование (ADR-012).',
+d:`<h3 class="s">Красивый, но безопасный журнал</h3><p>Движок <a class="wl" data-go="p-fnd-logger">абстракции логгера</a> — Talker (только в core; тип Talker наружу не протекает, инвариант §4 п.3). «Цвет = смысл», единый рубильник по окружению.</p>
+<div class="why"><b>Почему Talker только здесь</b><a class="wl" data-go="p-fnd-logger">Интерфейс</a> в foundation — чистый Dart (4 метода); talker_flutter — Flutter-пакет, живёт ярусом core. Прикладной код и фичи не знают движок — сменить его можно без ре-архитектуры.</div>
+<ul class="rules"><li><b>MASVS-STORAGE (§15):</b> ИНН/телефон/email маскируются ДО записи; в prod Talker выключен — ни строки в консоль/RAM, warning+ идут в системный лог.</li>
+<li><b>Цвет:</b> success зелёный, bloc-событие голубой, bloc-переход розовый; уровни красит Talker дефолтными перьями.</li>
+<li><b>dev-экран</b> журнала (<code>TalkerScreen</code>) и route-логи (<code>TalkerRouteObserver</code>) — только dev/staging.</li></ul>`,
+l:[['p-fnd-logger','абстракция'],['security','MASVS-STORAGE'],['a-observer','BlocObserver'],['p-net-int','HTTP-лог']],c:[
+{i:'pc-log-factory',n:'talker_factory.dart',t:'f',b:'core',s:'Рубильник Talker по Env.',
+d:`<p>Единственный корневой Talker. dev/staging — консоль + история (потолок 1000 по умолчанию) + цвет; prod — выключен (нет PHI в дампе/RAM). Один рубильник вместо <code>if(kDebugMode)</code> по коду.</p>`},
+{i:'pc-log-impl',n:'app_logger_impl.dart',t:'f',b:'core',s:'TalkerAppLogger: реализация + маскирование.',
+d:`<p>Реализует 4 метода <a class="wl" data-go="p-fnd-logger">AppLogger</a>. Единственное место PHI/PII-маскирования (§15). Тип Talker доступен лишь сборке app/ (observer/route/dev-экран), наружу — только интерфейс.</p>`,
+l:[['p-fnd-logger','интерфейс'],['security','маскирование']]},
+{i:'pc-log-types',n:'app_logs.dart',t:'f',b:'core',s:'Цветные TalkerLog + палитра xterm.',
+d:`<p>Кастомные типы: SuccessLog (зелёный), BlocEventLog (голубой), BlocTransitionLog (розовый). Вся палитра xterm — в одном месте (ревьюется таблицей).</p>`},
+{i:'pc-log-events',n:'app_events.dart',t:'f',b:'core',s:'Семантический слой (extension на AppLogger).',
+d:`<p>Доменные события с префиксом <code>[Category]</code>: startup, session*, auth*, security*. Отдельным слоем, чтобы интерфейс в foundation оставался минимальным. Метод сам выбирает уровень и не кладёт PIN/PHI.</p>`},
+{i:'pc-log-obsv',n:'app_bloc_observer.dart',t:'f',b:'core',s:'Единый цветной наблюдатель bloc/cubit.',
+d:`<p>event (голубой) / transition (розовый) в общий Talker, обрезка значений до 80 символов. prod — только onError без payload (PHI не в телеметрию). Движок здесь, регистрация — в <a class="wl" data-go="a-observer">app/</a>.</p>`,
+l:[['a-observer','регистрация в app']]},
+{i:'pc-log-dev',n:'logger_dev.dart · error_handlers.dart',t:'f',b:'core',s:'Route-observer, dev-экран, перехват ошибок.',
+d:`<p><code>buildNavigatorObservers</code> — AutoRouteObserver + TalkerRouteObserver (dev). <code>talkerLogsScreen</code> — TalkerScreen за скрытым жестом (dev). <code>installFlutterErrorHandlers</code> — FlutterError + PlatformDispatcher в один канал; runZonedGuarded — в bootstrap.</p>`}
+]},
 {i:'pc-widgets',n:'widgets/',t:'d',b:'core',s:'App-shell: каркас с нижней навигацией, глобальные обёртки.',
 d:`<p>ScaffoldWithNavBar для ShellRoute (<a class="wl" data-go="pc-router">router</a>), обёртки connectivity-баннера. Не путать с <a class="wl" data-go="p-design">design_system</a> (переиспользуемые атомы) и с widgets/ фичи (компоненты экрана). Конфиг табов навигации подаёт приложение.</p>`,
 l:[['pc-router','ShellRoute'],['p-design','атомы UI']]}]},
 
 {i:'p-features',n:'features',t:'d',b:'infra',s:'Ярус 4 · фичи-пакеты: нужны 2+ приложениям. Clean-анатомия внутри.',c:[
 
-{i:'f-auth',n:'feature_auth',t:'d',b:'infra',s:'Вход, сессия, роли — нужна всем приложениям экосистемы.',
+{i:'f-auth',n:'feature_auth',t:'d',b:'infra',s:'Локальный замок (PIN+биометрия, РЕАЛИЗОВАН — ADR-013) · вход, сессия, роли — нужна всем приложениям.',up:1,
 d:`<p>Полная анатомия фичи (как у эталонной ниже). Специфика: domain — User, Role(citizen/doctor/ministry_staff), Permissions; data — токены в secure storage, OIDC+PKCE к гос-SSO (Түндүк); presentation — экраны логина/PIN/биометрии, переиспользуемые всеми приложениями. Экспортирует AuthBloc-стрим статуса — его слушает guard в <a class="wl" data-go="pc-router">core/router</a> каждого приложения.</p>
-<div class="why"><b>Почему пакет целиком</b>У auth общие и данные, и сценарии, и даже UI — редкий случай, когда фича переиспользуется на все 100%.</div>`},
+<h3 class="s">Локальный замок — первый боевой срез (ADR-013)</h3>
+<p>Полностью офлайновый (бэкенд не нужен): PIN — обязательный фундамент, биометрия — opt-in ускоритель поверх. Вид сенсора (Face ID / отпечаток / радужка) влияет только на иконку и подпись: решение «можно ли биометрией» — по availability (официальная рекомендация local_auth). Устройство без сенсоров работает на PIN.</p>
+<ul class="rules">
+<li>PIN не хранится: <code>PinRecord{salt, verifier, iterations, version}</code> в secure storage; верификатор — PBKDF2-HMAC-SHA256, 150k итераций в <code>Isolate.run</code>, сравнение в константное время (компромисс NIST↔OWASP — разбор в ADR-013).</li>
+<li>Anti-brute-force (MASTG): 5 попыток → локаут 30с, ×2 за каждую следующую, потолок 30 мин; активный локаут отбивает даже верный PIN.</li>
+<li>Биометрия: <code>authenticate(biometricOnly: true)</code> — системный код устройства не обходит замок; включение только при установленном PIN; отмена диалога попытку PIN не тратит.</li>
+<li>Секреты вне логов (<a class="wl" data-go="security">security</a>): буфер цифр — эфемерное состояние view; события/params маскируют toString; в состояниях Bloc секретов нет.</li>
+<li><code>Stream&lt;LockStatus&gt;</code> (notConfigured/locked/unlocked) — guard приложения слушает через reevaluateListenable; смена PIN на запертом замке запрещена.</li>
+<li>DI-окружения: Impl — prod/staging, Mock — dev (демо без сенсоров и secure storage).</li>
+</ul>
+<p>Wiring приложений (guard, авто-lock по фону, USE_BIOMETRIC/FragmentActivity/NSFaceIDUsageDescription) — следующий срез; SSO ляжет в эту же фичу, не трогая замок (контракты разделены: AppLockRepository ≠ AuthRepository).</p>
+<div class="why"><b>Почему пакет целиком</b>У auth общие и данные, и сценарии, и даже UI — редкий случай, когда фича переиспользуется на все 100%. Замок написан один раз — и есть во всех четырёх приложениях.</div>`,
+l:[['security','§15 безопасность: AUTH/STORAGE'],['pc-router','guard слушает стрим статуса'],['f-appointments','анатомия — копия эталона']]},
 
 {i:'f-appointments',n:'feature_appointments',t:'d',b:'infra',s:'ЭТАЛОННАЯ ФИЧА · запись к врачу. Все остальные копируют её структуру 1:1.',
 d:`<p>Разобрана полностью — по ней протаптывается весь путь: offline-first чтение (stream) и запись (outbox), DI-модуль, свои роуты и локализация, полный набор слоёв. Нужна citizen и doctor → живёт пакетом.</p>
@@ -592,7 +642,7 @@ d:`<p>Разобрана полностью — по ней протаптыва
 │   ├── feature_appointments.dart   <b>barrel: наружу только page/routes/di/entities</b>
 │   └── src/                        <b>вся реализация — чужой src не импортируется (ADR-006)</b>
 │       ├── di/ · routes/ · l10n/
-│       ├── data/        datasources · models · mappers · repositories
+│       ├── data/        datasources (remote/ · local/) · models · mappers · repositories
 │       ├── domain/      entities · value_objects · repositories · usecases · failures
 │       └── presentation/ bloc · page · view · widgets
 └── test/            зеркало lib/src 1:1 + a11y_test</pre>
@@ -608,9 +658,11 @@ d:`<p>Константы путей (<code>/appointments</code>, <code>/appointm
 d:`<p>Свой l10n.yaml → генерируется AppointmentsL10n + делегат (подключается в <a class="wl" data-go="pc-l10n">l10n-механизм core</a>). Виджеты фичи зовут AppointmentsL10n.of(context) — чужие ключи недоступны. Мультипакетная генерация — проверенный production-паттерн, <code>melos run l10n</code> собирает всё разом.</p>`},
 
 {i:'f-app-data',n:'data/',t:'d',b:'data',s:'Внешнее кольцо: знает Retrofit и Drift. Говорит DTO и исключениями.',c:[
-{i:'f-app-ds',n:'datasources/',t:'d',b:'data',s:'api + remote(a/impl) + local(a/impl).',
-d:`<p><code>appointments_api.dart</code> — Retrofit-интерфейс (@RestApi, эндпоинты фичи). <code>remote_data_source</code> (abstract+impl): тонкая обёртка api; DioException → AppException через error_mapper. <code>local_data_source</code> (abstract+impl): обёртка DAO из <a class="wl" data-go="p-db-daos">database</a>; watch()-стримы; <b>каждая запись = транзакция «строка сущности (pending) + строка в outbox»</b> — атомарно, чтобы не потерять операцию между двумя вставками.</p>
-<ul class="ban"><li>Either в datasources (они бросают; Either — уровнем выше).</li><li>Знание о connectivity (это забота repository_impl).</li></ul>`},
+{i:'f-app-ds',n:'datasources/',t:'d',b:'data',s:'remote/ (api + обёртка) · local/ (обёртка DAO).',
+d:`<p>Две подпапки по происхождению данных (ADR-014): <code>remote/</code> — сеть, <code>local/</code> — устройство.</p>
+<p><code>remote/appointments_api.dart</code> — Retrofit-интерфейс (@RestApi, эндпоинты фичи). <code>remote/appointments_remote_data_source.dart</code> (abstract+impl): тонкая обёртка api; DioException → AppException через error_mapper. <code>local/appointments_local_data_source.dart</code> (abstract+impl): обёртка DAO из <a class="wl" data-go="p-db-daos">database</a>; watch()-стримы; <b>каждая запись = транзакция «строка сущности (pending) + строка в outbox»</b> — атомарно, чтобы не потерять операцию между двумя вставками.</p>
+<ul class="rules"><li>Прочие источники — по тому же признаку: платформенные/дисковые (биометрия, secure storage, кэш тайлов) → <code>local/</code>; всё, что ходит в сеть → <code>remote/</code>.</li></ul>
+<ul class="ban"><li>Either в datasources (они бросают; Either — уровнем выше).</li><li>Знание о connectivity (это забота repository_impl).</li><li>Файл в datasources вне remote/ и local/.</li></ul>`},
 {i:'f-app-models',n:'models/',t:'d',b:'data',s:'DTO: Freezed + json_serializable.',
 d:`<p>AppointmentModel, SlotModel — иммутабельные, fromJson/toJson генерируются. Правила больших приложений: <code>unknownEnumValue → .unknown</code> на каждый enum (tolerant reader: новый статус на сервере не роняет старый клиент); поля rev/updatedAt/syncStatus/isDeleted присутствуют в модели и в строке БД.</p>`},
 {i:'f-app-mappers',n:'mappers/',t:'d',b:'data',s:'Единственное место встречи DTO ↔ Entity.',

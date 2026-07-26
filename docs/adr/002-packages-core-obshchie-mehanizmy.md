@@ -1,3 +1,8 @@
+---
+status: active
+verified: 2026-07-18
+---
+
 # 002. packages/core — общие Flutter-механизмы приложений; apps/<app>/core → composition root
 
 Дата: 2026-07-06 · Статус: accepted

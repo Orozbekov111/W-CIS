@@ -17,7 +17,9 @@ sealed class Either<L, R> {
         Right(:final value) => onRight(value),
       };
 
-  /// Преобразует успех, не трогая отказ.
+  /// Преобразует успех, не трогая отказ. Ветку [Left] пересобираем
+  /// (`Left(value)`, а не `this`): фантомный тип успеха меняется `R` → `T`,
+  /// поэтому прежний объект по типу не подходит под `Either<L, T>`.
   Either<L, T> map<T>(T Function(R value) transform) => switch (this) {
     Left(:final value) => Left(value),
     Right(:final value) => Right(transform(value)),

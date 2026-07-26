@@ -10,6 +10,8 @@ final class DeeplinkParser {
   /// Возвращает location для роутера или null, если URI не прошёл проверку.
   String? parse(Uri uri) {
     final path = uri.path;
+    // `..` отсекаем ДО белого списка: путь вида `/appointments/../admin`
+    // проходит по префиксу, но после нормализации увёл бы за пределы фичи.
     if (!path.startsWith('/') || path.contains('..')) return null;
 
     final allowed = allowedPathPrefixes.any(

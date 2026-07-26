@@ -1,6 +1,12 @@
+---
+status: active
+verified: 2026-07-18
+---
+
 # 008. Шифрование БД: NativeDatabase + SQLite3MultipleCiphers вместо sqlcipher_flutter_libs
 
-Дата: 2026-07-11 · Статус: accepted
+Дата: 2026-07-11 · Статус: accepted · **Заменяет/отменяет:** реализацию «Drift + sqlcipher» в инварианте §4 п.7
+конституции (редакция до 2026-07-11) и в скелете этапа 1 (`docs/PROMPT_STAGE_1_SKELETON.md`, historical)
 
 ## Контекст
 

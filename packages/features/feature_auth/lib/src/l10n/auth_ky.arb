@@ -1,1 +1,60 @@
-{ "@@locale": "ky" }
+{
+  "@@locale": "ky",
+
+  "lockTitle": "PIN-кодду киргизиңиз",
+  "@lockTitle": { "description": "Заголовок экрана разблокировки" },
+  "lockBiometricButton": "Биометрия менен кирүү",
+  "@lockBiometricButton": { "description": "Подпись/семантика кнопки биометрии (generic)" },
+  "lockBiometricFace": "Жүздү таануу менен кирүү",
+  "@lockBiometricFace": { "description": "Подпись кнопки при Face ID / распознавании лица" },
+  "lockBiometricFingerprint": "Манжа изи менен кирүү",
+  "@lockBiometricFingerprint": { "description": "Подпись кнопки при отпечатке пальца" },
+  "lockBiometricIris": "Көздүн кареги менен кирүү",
+  "@lockBiometricIris": { "description": "Подпись кнопки при сканере радужки" },
+  "lockBiometricReason": "Колдонмону ачуу үчүн өзүңүздү ырастаңыз",
+  "@lockBiometricReason": { "description": "Текст системного диалога биометрии" },
+  "lockErrorWrongPin": "{count, plural, =1{PIN туура эмес. 1 аракет калды} other{PIN туура эмес. {count} аракет калды}}",
+  "@lockErrorWrongPin": {
+    "description": "Неверный PIN, осталось попыток",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "lockErrorLockedOut": "Аракеттер өтө көп. {seconds} секунддан кийин кайталаңыз",
+  "@lockErrorLockedOut": {
+    "description": "Локаут после исчерпания попыток",
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+  "lockErrorBiometricUnavailable": "Биометрия азыр жеткиликтүү эмес. PIN-кодду киргизиңиз",
+  "@lockErrorBiometricUnavailable": { "description": "Биометрия недоступна" },
+  "lockErrorBiometricDismissed": "Таанылган жок. Кайталаңыз же PIN-кодду киргизиңиз",
+  "@lockErrorBiometricDismissed": { "description": "Диалог биометрии отменён/не распознан" },
+  "lockErrorGeneric": "Ката кетти. Кайталап көрүңүз",
+  "@lockErrorGeneric": { "description": "Прочие ошибки замка" },
+
+  "setupTitleEnter": "PIN-код ойлоп табыңыз",
+  "@setupTitleEnter": { "description": "Заголовок шага «придумайте PIN»" },
+  "setupTitleConfirm": "PIN-кодду кайталаңыз",
+  "@setupTitleConfirm": { "description": "Заголовок шага подтверждения" },
+  "setupErrorFormat": "PIN-код {length} сандан турушу керек",
+  "@setupErrorFormat": {
+    "description": "Неверная форма PIN",
+    "placeholders": { "length": { "type": "int" } }
+  },
+  "setupErrorTrivial": "Бул PIN-код өтө жөнөкөй. Башкасын тандаңыз",
+  "@setupErrorTrivial": { "description": "Тривиальный PIN (111111, 123456…)" },
+  "setupErrorMismatch": "PIN-коддор дал келген жок. Кайра баштаңыз",
+  "@setupErrorMismatch": { "description": "Подтверждение не совпало" },
+  "setupErrorGeneric": "PIN-код сакталган жок. Кайталап көрүңүз",
+  "@setupErrorGeneric": { "description": "Сбой сохранения PIN" },
+
+  "offerTitle": "Биометрия менен кирүүнү каалайсызбы?",
+  "@offerTitle": { "description": "Заголовок предложения включить биометрию" },
+  "offerBody": "PIN киргизбестен тез жана коопсуз ачасыз. PIN-код сакталып калат",
+  "@offerBody": { "description": "Пояснение предложения биометрии" },
+  "offerEnable": "Күйгүзүү",
+  "@offerEnable": { "description": "Кнопка «включить биометрию»" },
+  "offerSkip": "Кийинчерээк",
+  "@offerSkip": { "description": "Кнопка «пропустить»" },
+
+  "keypadBackspace": "Өчүрүү",
+  "@keypadBackspace": { "description": "Семантика клавиши backspace" }
+}

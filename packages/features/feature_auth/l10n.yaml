@@ -1,1 +1,8 @@
-# конфиг gen-l10n фичи: template ky
+# конфиг gen-l10n фичи: ky — template-локаль (эталон полноты, CI сверяет ru/en).
+# Генерация в source — единственный режим (ADR-010), по образцу localization_shared.
+arb-dir: lib/src/l10n
+template-arb-file: auth_ky.arb
+output-dir: lib/src/l10n/generated
+output-localization-file: auth_localizations.dart
+output-class: AuthLocalizations
+nullable-getter: false

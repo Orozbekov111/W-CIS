@@ -11,6 +11,10 @@ abstract interface class ConnectivityChecker {
 final class ConnectivityInterceptor extends Interceptor {
   ConnectivityInterceptor(this._checker);
 
+  /// Метка заведомого офлайна: RetryInterceptor не ретраит такие отказы —
+  /// повтор без сети бессмыслен и лишь задержал бы офлайн-ветку репозитория.
+  static const offlineKey = 'offline_reject';
+
   final ConnectivityChecker _checker;
 
   @override
@@ -21,6 +25,7 @@ final class ConnectivityInterceptor extends Interceptor {
     if (await _checker.isOnline) {
       handler.next(options);
     } else {
+      options.extra[offlineKey] = true;
       handler.reject(
         DioException.connectionError(
           requestOptions: options,

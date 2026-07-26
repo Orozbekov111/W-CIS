@@ -1,4 +1,5 @@
 import 'package:design_system/src/theme/app_theme.dart';
+import 'package:design_system/src/tokens/radii.dart';
 import 'package:design_system/src/tokens/spacing.dart';
 import 'package:flutter/material.dart';
 
@@ -45,22 +46,26 @@ class MqSyncStatusChip extends StatelessWidget {
       ),
     };
 
+    // excludeSemantics: иначе label объявляется дважды (узел Semantics +
+    // внутренний Text); иконка декоративна и в семантику не попадает.
     return Semantics(
       label: label,
+      container: true,
+      excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: background,
-          borderRadius: const BorderRadius.all(Radius.circular(999)),
+          borderRadius: MqRadii.chip,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: MqSpacing.sm + MqSpacing.xs,
+            horizontal: MqSpacing.smd,
             vertical: MqSpacing.xs,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: foreground),
+              Icon(icon, size: MqSpacing.iconSm, color: foreground),
               const SizedBox(width: MqSpacing.xs),
               Text(
                 label,

@@ -55,6 +55,35 @@ void main() {
     expect(options.extra['retry_attempt'], 1);
   });
 
+  test('метод в нижнем регистре тоже ретраится (каноническая форма)', () async {
+    final options = request('get');
+    when(() => dio.fetch<Object?>(any())).thenAnswer(
+      (_) async => Response(requestOptions: options, statusCode: 200),
+    );
+
+    await interceptor.onError(transientError(options), handler);
+
+    verify(() => handler.resolve(any())).called(1);
+  });
+
+  test('заведомый офлайн (метка connectivity) НЕ ретраится', () async {
+    final options = request('GET')
+      ..extra[ConnectivityInterceptor.offlineKey] = true;
+
+    await interceptor.onError(
+      DioException.connectionError(
+        requestOptions: options,
+        reason: 'device is offline',
+      ),
+      handler,
+    );
+
+    // Смысл мгновенного fail — сразу отдать репозиторий в офлайн-ветку.
+    verifyNever(() => dio.fetch<Object?>(any()));
+    verify(() => handler.next(any())).called(1);
+    expect(sleeps, isEmpty);
+  });
+
   test('POST НЕ ретраится — мутации защищает outbox, не сеть', () async {
     final options = request('POST');
 

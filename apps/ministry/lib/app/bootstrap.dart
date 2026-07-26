@@ -1,1 +1,1 @@
-// строгий порядок запуска: AppConfig → HydratedBloc.storage → configureDependencies(env) → Bloc.observer → notifications/deeplinks → runApp — всё в runZonedGuarded
+// строгий порядок запуска (§11.2) в runZonedGuarded: AppConfig → HydratedBloc.storage → configureDependencies(env) → installFlutterErrorHandlers(logger) → Bloc.observer = AppBlocObserver(logger) → notifications/deeplinks → runApp; catch async-зоны → logger.handle — все каналы ошибок в один Talker (ADR-012)

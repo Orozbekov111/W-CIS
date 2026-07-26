@@ -1,6 +1,14 @@
+---
+status: active
+verified: 2026-07-18
+---
+
 # 009. Melos 8: конфигурация в корневом pubspec.yaml, файл melos.yaml упраздняется
 
-Дата: 2026-07-11 · Статус: accepted
+Дата: 2026-07-11 · Статус: **accepted, implementation deferred** (реализация отложена: конфликт analyzer 13
+в экосистеме при Flutter 3.44.6 — см. «Статус реализации» ниже; условие возврата — Flutter 3.47+, когда
+drift_dev/injectable_generator/test съедутся на analyzer 13; до тех пор конвейер — прямые команды ci.yaml,
+сверку списков держит страж `tool/check_workspace_ci.mjs`)
 
 ## Контекст
 

@@ -14,6 +14,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 // SyncStatus нужен part-генерату (колонки textEnum в managers/companions).
 import 'package:foundation/foundation.dart';
+import 'package:meta/meta.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 part 'app_database.g.dart';
@@ -34,7 +35,9 @@ part 'app_database.g.dart';
   daos: [PatientsDao, AppointmentsDao, OutboxDao],
 )
 class AppDatabase extends _$AppDatabase {
-  /// Для тестов и нестандартных сценариев — любой executor (например, memory).
+  /// Для тестов — любой executor (например, memory). Боевой путь ТОЛЬКО
+  /// через [AppDatabase.encrypted]: этот конструктор шифрование обходит.
+  @visibleForTesting
   AppDatabase(super.e);
 
   /// Боевое открытие: ключ применяется ДО любых операций, затем runtime-проверка,
@@ -58,9 +61,15 @@ class AppDatabase extends _$AppDatabase {
       NativeDatabase.createInBackground(
         file,
         setup: (rawDb) {
+          // PRAGMA не принимает bind-параметры, ключ идёт интерполяцией —
+          // поэтому одинарные кавычки в нём удваиваем (SQL-экранирование
+          // литерала): ключ с «'» иначе оборвал бы строку и сломал PRAGMA key.
           final escaped = cipherKey.replaceAll("'", "''");
           rawDb.execute("PRAGMA key = '$escaped';");
           _ensureCipherActive(rawDb);
+          // Fail-fast неверного ключа (рекомендация drift): без этого select
+          // ошибка всплыла бы позже невнятным «file is not a database».
+          rawDb.select('SELECT count(*) FROM sqlite_master;');
         },
       );
 

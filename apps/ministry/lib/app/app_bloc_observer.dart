@@ -1,1 +1,1 @@
-// единый наблюдатель bloc/cubit приложения: onEvent/onTransition/onError; в prod — только ошибки в analytics, без payload (PHI)
+// наблюдатель bloc/cubit: движок общий — AppBlocObserver из packages/core (цветной event/transition через Talker, обрезка состояния до 80, PHI-safe). Здесь только регистрация в bootstrap: Bloc.observer = AppBlocObserver(getIt<TalkerAppLogger>()) (ADR-012)

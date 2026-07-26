@@ -28,6 +28,9 @@ jobs:
       - run: node tool/check_docs_map.mjs
       - run: node tool/check_arb_keys.mjs
       - run: node tool/check_imports.mjs
+      - run: node tool/check_doc_status.mjs
+      - run: node tool/check_atlas_vs_fs.mjs
+      - run: node tool/check_workspace_ci.mjs
 
   quality:
     name: Формат · кодоген · анализ · тесты
@@ -45,20 +48,26 @@ jobs:
       - name: Формат (генерат не в git и не проверяется)
         run: dart format --set-exit-if-changed packages apps tool
       - name: Локализации (ky — template)
-        run: cd packages/design/localization_shared && flutter gen-l10n
+        run: |
+          for p in packages/design/localization_shared packages/features/feature_auth; do
+            (cd "$p" && flutter gen-l10n)
+          done
       - name: Кодоген drift
         run: cd packages/infrastructure/database && dart run build_runner build --delete-conflicting-outputs
-      - name: Кодоген injectable
-        run: cd packages/core && dart run build_runner build --delete-conflicting-outputs
+      - name: Кодоген injectable (core + фичи с DI-микропакетами)
+        run: |
+          for p in packages/core packages/features/feature_auth; do
+            (cd "$p" && dart run build_runner build --delete-conflicting-outputs)
+          done
       - run: dart analyze --fatal-infos .
       - name: Тесты чистого Dart (инвариант §4 п.1 — без Flutter-окружения)
         run: |
           for p in packages/foundation packages/infrastructure/networking packages/infrastructure/database; do
             (cd "$p" && dart test)
           done
-      - name: Widget-тесты
+      - name: Widget-тесты (списки сверяет страж check_workspace_ci по матрице docs/STATUS.md)
         run: |
-          for p in packages/design/design_system packages/core; do
+          for p in packages/design/design_system packages/core packages/features/feature_auth; do
             (cd "$p" && flutter test)
           done
 
