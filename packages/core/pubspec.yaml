@@ -23,7 +23,7 @@ dependencies:
   localization_shared:
   networking:
   path_provider: ^2.1.6
-  talker_flutter: ^5.1.17 # движок логирования (ADR-012); ядро talker — чистый Dart, но фасад Flutter → живёт только в core
+  talker_flutter: ^5.1.20 # движок логирования (ADR-012); ядро talker — чистый Dart, но фасад Flutter → живёт только в core
 
 dev_dependencies:
   bloc_test: ^10.0.0
