@@ -16,7 +16,7 @@ dependencies:
   flutter_bloc: ^9.1.0
   flutter_localizations:
     sdk: flutter
-  flutter_secure_storage: ^10.3.0
+  flutter_secure_storage: ^11.0.0
   foundation:
   get_it: ^9.2.0
   injectable: ^3.0.0
